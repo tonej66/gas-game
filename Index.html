@@ -1,1462 +1,658 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <title>RE:FORM｜反對遊戲</title>
-  <style>
-    body {
-      font-family: 'Microsoft JhengHei', sans-serif;
-      background-color: #12161f;
-      color: #ffffff;
-      text-align: center;
-      padding-top: 24px;
-      margin: 0;
-    }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      background: #1e2532;
-      padding: 28px;
-      border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
-      border: 1px solid #323d52;
-    }
-    h1 { color: #ff4757; margin-top: 0; }
-    .island-badge {
-      display: inline-block;
-      background: rgba(255, 71, 87, 0.16);
-      color: #ff7b89;
-      border: 1px solid rgba(255, 71, 87, 0.45);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
-    .flow-card {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 16px 0;
-      text-align: left;
-    }
-    @media (max-width: 560px) {
-      .flow-card { grid-template-columns: 1fr; }
-    }
-    .flow-step {
-      background: #151a24;
-      border: 1px solid #2e384b;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .flow-step.active-step {
-      border-color: #ff4757;
-      background: rgba(255, 71, 87, 0.08);
-    }
-    .flow-num {
-      font-size: 12px;
-      font-weight: bold;
-      color: #ffa502;
-    }
-    .flow-name {
-      font-size: 15px;
-      font-weight: bold;
-      margin: 3px 0;
-    }
-    .flow-desc {
-      font-size: 13px;
-      color: #b8c2d4;
-      line-height: 1.45;
-    }
-    .level-reminder {
-      color: #ffa502;
-      font-size: 15px;
-      font-weight: bold;
-      margin: 8px 0 12px 0;
-      letter-spacing: 0.5px;
-    }
-    .timer {
-      font-size: 48px;
-      color: #ffa502;
-      margin: 15px 0;
-      font-weight: bold;
-    }
-    .prompt-box {
-      background: #2a3344;
-      padding: 15px;
-      border-radius: 8px;
-      font-size: 18px;
-      margin: 15px 0;
-      border-left: 5px solid #ff4757;
-      text-align: left;
-    }
-    .rule-box {
-      background: #171d28;
-      padding: 14px 18px;
-      border-radius: 8px;
-      margin: 15px 0;
-      border-left: 5px solid #ffa502;
-      text-align: left;
-      line-height: 1.8;
-      font-size: 16px;
-    }
-    .rule-title {
-      font-weight: bold;
-      color: #ffa502;
-      margin-bottom: 6px;
-      font-size: 17px;
-    }
-    input[type="text"] {
-      width: 80%;
-      padding: 12px;
-      font-size: 16px;
-      border-radius: 5px;
-      border: 1px solid #555;
-      background: #12161f;
-      color: white;
-      margin-top: 10px;
-      text-align: center;
-    }
-    button {
-      padding: 12px 25px;
-      font-size: 18px;
-      background-color: #ff4757;
-      color: white;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-      margin-top: 10px;
-      font-weight: bold;
-    }
-    button:hover { background-color: #ff6b81; }
-    .btn-success { background-color: #2ed573; color: #0f172a; }
-    .btn-success:hover { background-color: #7bed9f; }
-    .btn-rank { background-color: #3498db; }
-    .btn-rank:hover { background-color: #5dade2; }
-    .btn-delete { background-color: #e74c3c; font-size: 14px; padding: 6px 12px; margin-top: 15px; }
-    .btn-delete:hover { background-color: #c0392b; }
-    .option-btn {
-      font-size: 20px;
-      padding: 15px 20px;
-      margin: 10px;
-      background: #151a24;
-      border: 2px solid #4a5568;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
-      color: #ffffff;
-      width: 90%;
-    }
-    .option-btn:hover { background: #263042; }
-    .box-section {
-      background: #171d28;
-      padding: 12px;
-      border-radius: 8px;
-      margin-top: 15px;
-      border: 1px dashed #4a5568;
-    }
-    .fake-modal {
-      background: #f1f2f6;
-      color: #2f3542;
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 20px auto;
-      max-width: 460px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.7);
-      border: 2px solid #747d8c;
-      text-align: left;
-    }
-    .fake-modal-header {
-      background: #ff4757;
-      color: #ffffff;
-      padding: 10px 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: bold;
-      font-size: 16px;
-    }
-    .fake-close-btn {
-      background: #ffffff;
-      color: #ff4757;
-      border: none;
-      border-radius: 4px;
-      padding: 2px 9px;
-      margin: 0;
-      font-size: 16px;
-      line-height: 1.3;
-      cursor: pointer;
-    }
-    .fake-close-btn:hover { background: #dfe4ea; }
-    .fake-modal-body {
-      padding: 20px;
-      font-size: 16px;
-      line-height: 1.6;
-      text-align: center;
-    }
-    .fake-reload-btn {
-      background: #3498db;
-      color: #ffffff;
-      font-size: 16px;
-      padding: 10px 20px;
-      margin-top: 15px;
-    }
-    .fake-reload-btn:hover { background: #5dade2; }
-    .food-grid {
-      display: flex;
-      justify-content: space-between;
-      gap: 14px;
-      margin-top: 15px;
-      flex-wrap: wrap;
-    }
-    .food-card {
-      flex: 1;
-      min-width: 170px;
-      background: #151a24;
-      border: 2px solid #4a5568;
-      border-radius: 10px;
-      padding: 14px 10px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .food-card:hover {
-      background: #252e3f;
-      border-color: #ffa502;
-      transform: translateY(-2px);
-    }
-    table {
-      width: 100%;
-      margin-top: 15px;
-      border-collapse: collapse;
-      font-size: 15px;
-    }
-    th, td {
-      border: 1px solid #38445a;
-      padding: 10px;
-      text-align: center;
-    }
-    th { background-color: #151a24; color: #ff4757; }
-    tr:nth-child(even) { background-color: #19202d; }
-    .app-screen { display: none; }
-    .app-screen.active { display: block; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RE:FORM — THE GATE</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Noto+Serif+TC:wght@300;400;500&display=swap');
+
+:root {
+  --night: #111b2b;
+  --gold: #e4cfad;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--night);
+  color: #f3eee4;
+  font-family: 'Noto Serif TC', serif;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 60%, rgba(113,132,148,.45), transparent 48%),
+    linear-gradient(180deg, #101b30 0%, #27394c 54%, #111b29 100%);
+}
+
+.sky-glow {
+  position: absolute;
+  width: 70vw;
+  height: 50vh;
+  left: 15%;
+  top: 20%;
+  background: rgba(176,195,210,.12);
+  filter: blur(80px);
+  border-radius: 50%;
+}
+
+.mountain {
+  position: absolute;
+  bottom: 15%;
+  width: 120%;
+  left: -10%;
+  height: 42%;
+  background: #243448;
+  opacity: .85;
+}
+
+.mountain.back {
+  bottom: 22%;
+  background: #536275;
+  opacity: .32;
+  clip-path: polygon(
+    0 75%, 13% 43%, 25% 65%, 40% 18%,
+    55% 63%, 68% 22%, 83% 62%, 100% 35%,
+    100% 100%, 0 100%
+  );
+}
+
+.mountain.front {
+  clip-path: polygon(
+    0 65%, 12% 43%, 23% 68%, 38% 26%,
+    50% 60%, 65% 20%, 79% 58%, 91% 30%,
+    100% 58%, 100% 100%, 0 100%
+  );
+}
+
+.fog {
+  position: absolute;
+  width: 120%;
+  height: 130px;
+  left: -10%;
+  bottom: 18%;
+  border-radius: 50%;
+  background: rgba(196,208,215,.12);
+  filter: blur(35px);
+  animation: fog-move 12s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.fog.two {
+  bottom: 32%;
+  opacity: .45;
+  animation-delay: -5s;
+}
+
+@keyframes fog-move {
+  from { transform: translateX(-4%); }
+  to { transform: translateX(4%); }
+}
+
+.ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 34%;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    #7a8490 0%,
+    #354657 40%,
+    #111b27 90%
+  );
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+}
+
+.ground-light {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+  width: 500px;
+  height: 100px;
+  background: rgba(255,218,165,.12);
+  filter: blur(40px);
+  border-radius: 50%;
+}
+
+.gate-glow {
+  position: absolute;
+  width: 500px;
+  height: 540px;
+  left: 50%;
+  bottom: 16%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    rgba(255,215,153,.3) 0%,
+    rgba(255,190,110,.12) 40%,
+    transparent 72%
+  );
+  filter: blur(28px);
+  transition: transform 2.5s ease, opacity 2.5s ease;
+}
+
+.gate {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  width: min(410px, 78vw);
+  height: min(480px, 59vh);
+  min-height: 320px;
+  filter: drop-shadow(0 18px 28px rgba(0,0,0,.5));
+}
+
+.gate-frame {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 68px,
+      rgba(20,27,35,.2) 69px 71px
+    ),
+    linear-gradient(
+      90deg,
+      #35414d 0%,
+      #78818a 15%,
+      #596570 35%,
+      #46515c 65%,
+      #78818a 86%,
+      #35414d 100%
+    );
+  clip-path: polygon(
+    0 100%, 0 20%, 8% 20%, 8% 9%,
+    18% 9%, 18% 0, 82% 0, 82% 9%,
+    92% 9%, 92% 20%, 100% 20%,
+    100% 100%
+  );
+}
+
+.gate-opening {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 13%;
+  bottom: 0;
+  overflow: hidden;
+  border-radius: 48% 48% 0 0 / 20% 20% 0 0;
+  background: #101a29;
+  box-shadow: inset 0 0 50px rgba(255,205,130,.4);
+}
+
+.inner-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 65%,
+    #ffe4b7 0%,
+    #d3ad7c 20%,
+    #777b7b 48%,
+    #172335 85%
+  );
+  animation: inner-breathe 4s ease-in-out infinite alternate;
+}
+
+@keyframes inner-breathe {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+
+.door {
+  position: absolute;
+  top: 13%;
+  bottom: 0;
+  width: 50%;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 54px,
+      rgba(0,0,0,.18) 55px 57px
+    ),
+    linear-gradient(90deg, #394653, #75808a 48%, #414d58);
+  border: 2px solid rgba(220,216,199,.2);
+  transition: transform 2.6s cubic-bezier(.7,0,.2,1);
+}
+
+.door.left {
+  left: 17%;
+  border-radius: 90% 0 0 0 / 20% 0 0 0;
+  border-right: 1px solid #a3a39a;
+}
+
+.door.right {
+  right: 17%;
+  border-radius: 0 90% 0 0 / 0 20% 0 0;
+  border-left: 1px solid #a3a39a;
+}
+
+.carving {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 45px;
+  height: 95px;
+  border: 1px solid rgba(224,216,194,.35);
+  border-radius: 50%;
+  opacity: .8;
+}
+
+.carving::before,
+.carving::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 1px;
+  height: 75px;
+  background: rgba(224,216,194,.4);
+}
+
+.carving::after {
+  transform: rotate(45deg);
+}
+
+.crack {
+  position: absolute;
+  top: 15%;
+  left: 22%;
+  width: 2px;
+  height: 80px;
+  background: rgba(20,28,35,.45);
+  transform: rotate(15deg);
+}
+
+.traveler {
+  position: absolute;
+  left: 50%;
+  bottom: 15%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 120px;
+  z-index: 5;
+  animation: soul-float 3.5s ease-in-out infinite;
+  transition: bottom 2s ease, opacity 1.2s ease;
+}
+
+.soul-glow {
+  position: absolute;
+  width: 95px;
+  height: 110px;
+  left: -8px;
+  top: 0;
+  border-radius: 50%;
+  background: rgba(255,232,190,.2);
+  filter: blur(20px);
+  animation: glow-breathe 3s ease-in-out infinite alternate;
+}
+
+.soul-body {
+  position: absolute;
+  left: 18px;
+  top: 23px;
+  width: 44px;
+  height: 65px;
+  border-radius: 48% 52% 44% 56% / 38% 40% 60% 62%;
+  background: radial-gradient(
+    ellipse at 32% 20%,
+    #fffdf4 0%,
+    #f2eadb 30%,
+    #d7dce0 72%,
+    #aebcc8 100%
+  );
+  box-shadow:
+    0 0 12px rgba(255,235,196,.6),
+    0 0 30px rgba(255,222,173,.28);
+}
+
+.soul-body::before {
+  content: '';
+  position: absolute;
+  width: 43px;
+  height: 43px;
+  top: -22px;
+  left: 0;
+  border-radius: 48% 52% 47% 53%;
+  background: radial-gradient(circle at 35% 28%, #fffdf4, #e6e2d9 75%, #c8d0d5);
+  box-shadow: 0 0 14px rgba(255,235,196,.25);
+}
+
+.soul-face {
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  left: 12px;
+  display: flex;
+  gap: 10px;
+}
+
+.soul-face span {
+  width: 3px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(88,96,103,.55);
+}
+
+.soul-arm {
+  position: absolute;
+  top: 50px;
+  width: 13px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f2e8d5, #c8cbd0);
+  transform-origin: top center;
+}
+
+.soul-arm.left {
+  left: 12px;
+  transform: rotate(25deg);
+}
+
+.soul-arm.right {
+  right: 12px;
+  transform: rotate(-25deg);
+}
+
+.soul-foot {
+  position: absolute;
+  top: 82px;
+  width: 12px;
+  height: 18px;
+  border-radius: 50%;
+  background: #d5d1c8;
+}
+
+.soul-foot.left {
+  left: 25px;
+  transform: rotate(12deg);
+}
+
+.soul-foot.right {
+  right: 25px;
+  transform: rotate(-12deg);
+}
+
+.shadow {
+  position: absolute;
+  bottom: 5px;
+  left: 8px;
+  width: 64px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.4);
+  filter: blur(6px);
+}
+
+@keyframes soul-float {
+  0%, 100% { transform: translate(-50%, 0) rotate(-2deg); }
+  50% { transform: translate(-50%, -9px) rotate(2deg); }
+}
+
+@keyframes glow-breathe {
+  from { opacity: .4; transform: scale(.9); }
+  to { opacity: .9; transform: scale(1.15); }
+}
+
+.content {
+  position: absolute;
+  top: 7%;
+  width: 100%;
+  text-align: center;
+  z-index: 10;
+  transition: opacity 1s ease;
+}
+
+.logo {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  letter-spacing: 7px;
+  color: #d8c8a8;
+  opacity: .8;
+}
+
+h1 {
+  margin-top: 30px;
+  font-family: 'Cinzel', serif;
+  font-weight: 400;
+  font-size: clamp(34px, 5vw, 55px);
+  letter-spacing: 9px;
+  text-shadow: 0 3px 20px rgba(0,0,0,.4);
+}
+
+.subtitle {
+  margin-top: 15px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #d2d1cc;
+  opacity: .8;
+}
+
+.gate-question {
+  position: absolute;
+  left: 50%;
+  bottom: calc(18% + min(480px, 59vh) + 18px);
+  transform: translateX(-50%);
+  width: 90%;
+  z-index: 10;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: 4px;
+  font-weight: 300;
+  color: rgba(224,211,185,.78);
+  text-shadow: 0 0 8px rgba(221,194,151,.18), 0 2px 12px rgba(0,0,0,.6);
+  opacity: .88;
+  animation: question-breathe 5s ease-in-out infinite alternate;
+  transition: opacity 1s ease;
+}
+
+@keyframes question-breathe {
+  from { opacity: .58; }
+  to { opacity: .9; }
+}
+
+.bottom-text {
+  position: absolute;
+  bottom: 5%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  z-index: 10;
+  transition: opacity 1s ease;
+}
+
+.enter {
+  border: 1px solid rgba(225,211,181,.65);
+  background: rgba(20,29,42,.3);
+  color: #eee5d5;
+  padding: 14px 32px;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: .4s;
+}
+
+.enter:hover {
+  background: rgba(225,211,181,.18);
+  box-shadow: 0 0 25px rgba(255,220,160,.2);
+  letter-spacing: 5px;
+}
+
+.enter:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.tagline {
+  margin-top: 17px;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+  opacity: .5;
+}
+
+/* 開門動畫 */
+
+.scene.opening .door.left {
+  transform: translateX(-95%);
+}
+
+.scene.opening .door.right {
+  transform: translateX(95%);
+}
+
+.scene.opening .traveler {
+  bottom: 55%;
+  opacity: 0;
+}
+
+.scene.opening .content,
+.scene.opening .bottom-text,
+.scene.opening .gate-question {
+  opacity: 0;
+}
+
+.scene.opening .gate-glow {
+  transform: translateX(-50%) scale(1.8);
+  opacity: 1;
+}
+
+@media(max-width:600px) {
+  .gate {
+    height: min(390px, 52vh);
+    bottom: 21%;
+  }
+
+  .traveler {
+    bottom: 16%;
+  }
+
+  .gate-question {
+    bottom: calc(21% + min(390px, 52vh) + 14px);
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  .content {
+    top: 6%;
+  }
+
+  h1 {
+    letter-spacing: 6px;
+  }
+}
+</style>
 </head>
-<body onclick="handleGlobalClick(event)">
-  <div id="screen-home" class="container app-screen active">
-    <div class="island-badge">RE:FORM 旅程起點 · 反叛島試煉</div>
-    <h1>🔴 反對遊戲</h1>
-    <div class="flow-card">
-      <div class="flow-step active-step">
-        <div class="flow-num">STEP 01</div>
-        <div class="flow-name">反對遊戲</div>
-        <div class="flow-desc">打破直覺作答，選出錯誤或反向的回應。</div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-num">STEP 02</div>
-        <div class="flow-name">渡口交涉</div>
-        <div class="flow-desc">通過試煉後面對攔路關卡，留下「買路財」。</div>
-      </div>
-      <div class="flow-step">
-        <div class="flow-num">STEP 03</div>
-        <div class="flow-name">感化院矯正</div>
-        <div class="flow-desc">規則反轉，改為選出正確的答案並完成特訓。</div>
-      </div>
+
+<body>
+
+<div class="scene" id="scene">
+
+  <div class="sky-glow"></div>
+  <div class="mountain back"></div>
+  <div class="mountain front"></div>
+  <div class="fog"></div>
+  <div class="fog two"></div>
+  <div class="ground"></div>
+  <div class="ground-light"></div>
+  <div class="gate-glow"></div>
+
+  <div class="gate">
+    <div class="gate-frame"></div>
+
+    <div class="gate-opening">
+      <div class="inner-light"></div>
     </div>
-    <div class="rule-box">
-      <div class="rule-title">遊戲規則</div>
-      <div>1. 選錯誤的答案</div>
-      <div>2. 舉例：題目問 1+1=? 選項有 2、3，因為 1+1=2，答案要選錯的，所以選 3</div>
+
+    <div class="door left">
+      <div class="carving"></div>
+      <div class="crack"></div>
     </div>
-    <div class="prompt-box" style="text-align: center;">
-      <label>請輸入你的挑戰者暱稱：</label><br>
-      <input type="text" id="nicknameInput" placeholder="在此輸入暱稱..." autocomplete="off">
+
+    <div class="door right">
+      <div class="carving"></div>
     </div>
-    <button onclick="startGame()">遊戲開始</button><br>
-    <button class="btn-rank" onclick="openLeaderboard()">查看排行榜</button>
   </div>
 
-  <div id="screen-rank" class="container app-screen">
-    <div class="island-badge">RE:THINK 結算紀錄</div>
-    <h1 style="color: #ffa502;">🏆 英雄排行榜</h1>
-    <p id="rank-summary-banner" style="display: none; background: #151a24; border: 1px solid #2ed573; color: #2ed573; padding: 10px 14px; border-radius: 8px; font-size: 15px; line-height: 1.6;"></p>
-    <table>
-      <thead>
-        <tr>
-          <th>名次</th>
-          <th>暱稱</th>
-          <th>總通關關卡</th>
-          <th>遊戲時長</th>
-        </tr>
-      </thead>
-      <tbody id="rankBody">
-        <tr><td colspan='4'>載入排行榜中...</td></tr>
-      </tbody>
-    </table>
-    <br>
-    <button onclick="goToHome()">返回首頁</button>
-    <button class="btn-delete" onclick="deleteMyRecord()">刪除我的紀錄 (CRUD-刪)</button>
+  <div class="gate-question">
+    你認為自己是自由的嗎？
   </div>
 
-  <div id="screen-cover" class="container app-screen">
-    <div class="island-badge">反叛島 · 預備關</div>
-    <h1>🔴 反對遊戲：預備關</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-cover" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="cover-timer">10</div>
-    <div class="prompt-box" style="text-align: center;">準備好挑戰了嗎？<br>請點擊下方按鈕開始！</div>
-    <button id="start-btn" onclick="clickTrapButton(event)">遊戲開始</button>
-  </div>
-
-  <div id="screen-level1" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-level1" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="level1-timer">15</div>
-    <div class="prompt-box" style="text-align: center;">請打字：<br><strong id="l1-text" style="letter-spacing: 2px; color: #ffa502;"></strong></div>
-    <div id="input-area1">
-      <input type="text" id="playerInput1" placeholder="在這裡輸入文字..." autocomplete="off"><br>
-      <button onclick="submitAnswer1()">送出答案</button>
-    </div>
-    <div id="result1"></div>
-  </div>
-
-  <div id="screen-level2" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-level2" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="level2-timer" style="color: #ff4757;">5</div>
-    <div class="prompt-box" style="text-align: center;">題目：樹葉是甚麼顏色？</div>
-    <div id="level2-options">
-      <button class="option-btn" style="color: #2ed573;" onclick="answerLevel2(true)">緣</button>
-      <button class="option-btn" style="color: #ff4757;" onclick="answerLevel2(false)">綠</button>
-    </div>
-    <div id="level2-result"></div>
-  </div>
-
-  <div id="screen-blueball" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-blueball" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="blueball-timer" style="color: #ff4757;">5</div>
-    <div class="prompt-box" style="text-align: center;">
-      題目：這是什麼？<br>
-      <svg width="110" height="110" viewBox="0 0 120 120" style="margin-top: 10px;">
-        <circle cx="60" cy="60" r="52" fill="#1e90ff" stroke="#0c2461" stroke-width="3"/>
-        <path d="M22 25 Q55 60 22 95" fill="none" stroke="#ff4757" stroke-width="4" stroke-linecap="round"/>
-        <path d="M98 25 Q65 60 98 95" fill="none" stroke="#ff4757" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div id="blueball-options">
-      <button class="option-btn" onclick="answerBlueball(true)">籃球</button>
-      <button class="option-btn" onclick="answerBlueball(false)">藍球</button>
-    </div>
-    <div id="blueball-result"></div>
-  </div>
-
-  <div id="screen-level3" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-level3" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="level3-timer">15</div>
-    <div class="prompt-box" style="text-align: center;">請冷靜計算：<br><strong id="l3-question"></strong></div>
-    <div id="level3-options">
-      <button class="option-btn" id="l3-btn1"></button>
-      <button class="option-btn" id="l3-btn2"></button>
-    </div>
-    <div id="level3-result"></div>
-  </div>
-
-  <div id="screen-level4" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-level4" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="level4-timer" style="color: #ff4757;">5</div>
-    <div class="prompt-box" style="text-align: center;">請問台灣夜市知名小吃是？</div>
-    <div id="level4-options">
-      <button class="option-btn" onclick="answerLevel4(false)">臭豆腐</button>
-      <button class="option-btn" onclick="answerLevel4(true)">香豆腐</button>
-    </div>
-    <div id="level4-result"></div>
-  </div>
-
-  <div id="screen-level5" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-level5" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="level5-timer" style="color: #ff4757;">5</div>
-    <div class="prompt-box" style="text-align: center;">溝通是建立在人與人之間的？</div>
-    <div id="level5-options">
-      <button class="option-btn" onclick="answerLevel5(false)">相信</button>
-      <button class="option-btn" onclick="answerLevel5(true)">信箱</button>
-    </div>
-    <div id="level5-result"></div>
-  </div>
-
-  <div id="screen-level6" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-level6" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="level6-timer" style="color: #ffa502;">10</div>
-    <div class="prompt-box" style="text-align: center;">「夏天吃火鍋，冬天吃冰棒」是正確的養生觀念嗎？</div>
-    <div id="level6-options">
-      <button class="option-btn" style="color: #ff4757;" onclick="answerLevel6(false)">錯</button>
-      <button class="option-btn" style="color: #2ed573;" onclick="answerLevel6(true)">對</button>
-    </div>
-    <div id="level6-result"></div>
-  </div>
-
-  <div id="screen-boba" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-boba" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="boba-timer" style="color: #ffa502;">10</div>
-    <div class="prompt-box" style="text-align: center;">
-      📢 <strong>題目：</strong><br>
-      老闆我要一杯珍珠奶茶不加珍珠
-    </div>
-    <div id="boba-options" class="food-grid">
-      <div class="food-card" onclick="answerBoba(false)">
-        <svg width="90" height="105" viewBox="0 0 100 115">
-          <polygon points="22,32 78,32 70,105 30,105" fill="#d2b48c" stroke="#fff" stroke-width="2"/>
-          <rect x="18" y="25" width="64" height="8" rx="3" fill="#eee"/>
-          <line x1="56" y1="25" x2="66" y2="5" stroke="#ff6b81" stroke-width="4" stroke-linecap="round"/>
-        </svg>
-        <div style="margin-top: 6px; font-weight: bold;">純奶茶</div>
-      </div>
-      <div class="food-card" onclick="answerBoba(false)">
-        <svg width="90" height="105" viewBox="0 0 100 115">
-          <polygon points="22,32 78,32 70,105 30,105" fill="#d2b48c" stroke="#fff" stroke-width="2"/>
-          <circle cx="40" cy="94" r="4" fill="#111"/>
-          <circle cx="52" cy="96" r="4" fill="#111"/>
-          <circle cx="62" cy="92" r="4" fill="#111"/>
-          <rect x="18" y="25" width="64" height="8" rx="3" fill="#eee"/>
-          <line x1="56" y1="25" x2="66" y2="5" stroke="#ff6b81" stroke-width="4" stroke-linecap="round"/>
-        </svg>
-        <div style="margin-top: 6px; font-weight: bold;">珍珠奶茶</div>
-      </div>
-      <div class="food-card" onclick="answerBoba(true)">
-        <svg width="90" height="105" viewBox="0 0 100 115">
-          <polygon points="22,32 78,32 70,105 30,105" fill="#d2b48c" stroke="#fff" stroke-width="2"/>
-          <circle cx="36" cy="96" r="4.5" fill="#111"/>
-          <circle cx="46" cy="97" r="4.5" fill="#111"/>
-          <circle cx="56" cy="96" r="4.5" fill="#111"/>
-          <circle cx="65" cy="95" r="4.5" fill="#111"/>
-          <circle cx="40" cy="87" r="4.5" fill="#111"/>
-          <circle cx="50" cy="88" r="4.5" fill="#111"/>
-          <circle cx="60" cy="87" r="4.5" fill="#111"/>
-          <circle cx="45" cy="79" r="4.5" fill="#111"/>
-          <circle cx="55" cy="79" r="4.5" fill="#111"/>
-          <rect x="18" y="25" width="64" height="8" rx="3" fill="#eee"/>
-          <line x1="56" y1="25" x2="66" y2="5" stroke="#ff6b81" stroke-width="4" stroke-linecap="round"/>
-        </svg>
-        <div style="margin-top: 6px; font-weight: bold;">加量珍珠的奶茶</div>
+  <div class="traveler">
+    <div class="soul-glow"></div>
+    <div class="soul-body">
+      <div class="soul-face">
+        <span></span>
+        <span></span>
       </div>
     </div>
-    <div id="boba-result"></div>
+    <div class="soul-arm left"></div>
+    <div class="soul-arm right"></div>
+    <div class="soul-foot left"></div>
+    <div class="soul-foot right"></div>
+    <div class="shadow"></div>
   </div>
 
-  <!-- 新增第1題：大腸包小腸 -->
-  <div id="screen-sausage" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-sausage" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="sausage-timer" style="color: #ffa502;">5</div>
-    <div class="prompt-box" style="text-align: center;">
-      下圖是知名的夜市小吃<br>
-      <svg width="150" height="95" viewBox="0 0 160 100" style="margin-top: 10px;">
-        <rect x="15" y="22" width="130" height="56" rx="26" fill="#f5deb3" stroke="#d2b48c" stroke-width="3"/>
-        <path d="M26 24 L26 76 M42 24 L42 76 M58 24 L58 76 M74 24 L74 76 M90 24 L90 76 M106 24 L106 76 M122 24 L122 76 M134 24 L134 76" stroke="#c8a97e" stroke-width="1.5"/>
-        <rect x="24" y="36" width="112" height="28" rx="14" fill="#c0392b" stroke="#7b241c" stroke-width="2"/>
-        <circle cx="48" cy="50" r="2" fill="#f9e79f"/>
-        <circle cx="72" cy="46" r="2" fill="#f9e79f"/>
-        <circle cx="96" cy="54" r="2" fill="#f9e79f"/>
-        <circle cx="118" cy="48" r="2" fill="#f9e79f"/>
-      </svg>
-    </div>
-    <div id="sausage-options">
-      <button class="option-btn" onclick="answerSausage(false)">大腸包小腸</button>
-      <button class="option-btn" onclick="answerSausage(true)">小腸包大腸</button>
-    </div>
-    <div id="sausage-result"></div>
+  <div class="content">
+    <div class="logo">AN INTERACTIVE JOURNEY</div>
+    <h1>RE:FORM</h1>
+    <div class="subtitle">A JOURNEY BEYOND FREEDOM</div>
   </div>
 
-  <!-- 新增第2題：珍珠奶茶 -->
-  <div id="screen-boba-photo" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-boba-photo" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="boba-photo-timer" style="color: #ffa502;">5</div>
-    <div class="prompt-box" style="text-align: center;">
-      下圖是知名的台灣美食<br>
-      <svg width="110" height="115" viewBox="0 0 100 115" style="margin-top: 10px;">
-        <polygon points="22,32 78,32 70,105 30,105" fill="#d2b48c" stroke="#fff" stroke-width="2"/>
-        <circle cx="36" cy="96" r="4.5" fill="#111"/>
-        <circle cx="46" cy="97" r="4.5" fill="#111"/>
-        <circle cx="56" cy="96" r="4.5" fill="#111"/>
-        <circle cx="65" cy="95" r="4.5" fill="#111"/>
-        <circle cx="40" cy="87" r="4.5" fill="#111"/>
-        <circle cx="50" cy="88" r="4.5" fill="#111"/>
-        <circle cx="60" cy="87" r="4.5" fill="#111"/>
-        <circle cx="45" cy="79" r="4.5" fill="#111"/>
-        <circle cx="55" cy="79" r="4.5" fill="#111"/>
-        <rect x="18" y="25" width="64" height="8" rx="3" fill="#eee"/>
-        <line x1="56" y1="25" x2="66" y2="5" stroke="#ff6b81" stroke-width="4" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div id="boba-photo-options">
-      <button class="option-btn" onclick="answerBobaPhoto(false)">珍珠奶茶</button>
-      <button class="option-btn" onclick="answerBobaPhoto(true)">假珠奶茶</button>
-    </div>
-    <div id="boba-photo-result"></div>
-  </div>
-
-  <!-- 新增第3題：考0分 -->
-  <div id="screen-score0" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-score0" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="score0-timer" style="color: #ff4757;">5</div>
-    <div class="prompt-box" style="text-align: center;">小明拿了一張考0分的考卷回家，媽媽的心情是</div>
-    <div id="score0-options">
-      <button class="option-btn" onclick="answerScore0(true)">笑哈哈</button>
-      <button class="option-btn" onclick="answerScore0(false)">氣呼呼</button>
-    </div>
-    <div id="score0-result"></div>
-  </div>
-
-  <!-- 新增第4題：考100分 -->
-  <div id="screen-score100" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-score100" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="score100-timer" style="color: #ff4757;">5</div>
-    <div class="prompt-box" style="text-align: center;">小明拿了一張考100分的考卷回家，媽媽的心情是</div>
-    <div id="score100-options">
-      <button class="option-btn" onclick="answerScore100(false)">笑哈哈</button>
-      <button class="option-btn" onclick="answerScore100(true)">氣呼呼</button>
-    </div>
-    <div id="score100-result"></div>
-  </div>
-
-  <div id="screen-crash" class="container app-screen">
-    <div class="island-badge">反叛島 · 輪抽題庫</div>
-    <h1>🔴 反對遊戲：關卡</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-crash" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="crash-timer" style="color: #ffa502;">10</div>
-    <div id="crash-options">
-      <div class="fake-modal" onclick="event.stopPropagation()">
-        <div class="fake-modal-header">
-          <span>⚠️ 系統嚴重錯誤 (ERR_ANTI_GAME_938)</span>
-          <button class="fake-close-btn" onclick="answerCrash(true)">✕</button>
-        </div>
-        <div class="fake-modal-body">
-          網頁發生未知當機，目前進度可能遺失！<br>
-          請立刻點擊下方按鈕重新整理：
-          <br>
-          <button class="fake-reload-btn" onclick="answerCrash(false)">🔄 重新整理</button>
-        </div>
-      </div>
-    </div>
-    <div id="crash-result"></div>
-  </div>
-
-  <div id="screen-level8" class="container app-screen">
-    <div class="island-badge">反叛島 · 第一魔王關</div>
-    <h1>🔴 反對遊戲：第一魔王關</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-level8" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="level8-timer" style="color: #ffa502;">360</div>
-    <div id="level8-game-area">
-      <div class="prompt-box">
-        電腦已隨機生成一個 4 位數密碼（數字皆不重複）。<br>
-        💡 <strong>規則</strong>：你可以利用下方【區塊一】查詢線索（最多 12 次）；推敲出正確答案後打在【區塊二】。A為有這個數字且在正確位置，B為有這個數字但不在正確位置。
-      </div>
-      <div class="box-section">
-        <h3>🔍 區塊一：查詢線索 (剩餘 <span id="clue-count">12</span> 次)</h3>
-        <input type="text" id="clueInput" placeholder="輸入 4 位不重複數字問線索..." maxlength="4" autocomplete="off"><br>
-        <button onclick="submitClue()">查詢線索</button>
-        <div id="clue-history" style="margin-top: 10px; font-size: 14px; color: #aaa; max-height: 90px; overflow-y: auto; text-align: left; padding: 5px; background: #12161f;"></div>
-      </div>
-      <div class="box-section" style="border-color: #ff4757;">
-        <h3 style="color: #ff4757;">🎯 區塊二：最終交答案</h3>
-        <p style="font-size: 13px; color: #ffa502;">⚠️ 注意：此欄交出後無法修改</p>
-        <input type="text" id="finalInput" placeholder="輸入最終 4 位數字..." maxlength="4" autocomplete="off"><br>
-        <button class="btn-success" onclick="submitFinalAnswer()">交出最終答案 (一生只有一次機會)</button>
-      </div>
-    </div>
-    <div id="level8-win-area" style="display: none; background: #151a24; padding: 25px; border-radius: 10px; border: 2px solid #2ed573; margin-top: 20px;">
-      <h2 style="color: #2ed573;">🎉 恭喜通過第 5 關！</h2>
-      <p id="win-message" style="font-size: 18px; line-height: 1.6;"></p>
-      <br>
-      <button class='btn-success' onclick='startLevel9()'>進入最後一關大魔王 ➔</button>
-    </div>
-    <div id="level8-result"></div>
-  </div>
-
-  <div id="screen-level9" class="container app-screen">
-    <div class="island-badge">反叛島 · 最終大魔王</div>
-    <h1>🔴 反對遊戲：最終大魔王</h1>
-    <p class="level-reminder">這是反對遊戲，題目說要就是不要，請謹慎思考</p>
-    <p id="player-tag-level9" style="color: #5dade2; font-weight: bold;"></p>
-    <div class="timer" id="level9-timer" style="color: #ffa502;">15</div>
-    <div class="prompt-box" style="text-align: center;">
-      📜 <strong>請在螢幕上依序完成指令：</strong><br>
-      <span id="l9-prompt-text" style="color: #ff4757; font-weight: bold; font-size: 20px;">【載入中...】</span>
-    </div>
-    <div class="box-section" style="text-align: center;">
-      <p>請點擊下方按鈕依序輸入指令：</p>
-      <button onclick="recordLevel9Action('left')">⬅️ 左</button>
-      <button onclick="recordLevel9Action('up')">⬆️ 上</button>
-      <button onclick="recordLevel9Action('right')">➡️ 右</button>
-      <button onclick="recordLevel9Action('down')">⬇️ 下</button>
-      <br>
-      <p id="level9-progress" style="margin-top: 10px; color: #ffa502; font-weight: bold;">目前已輸入：(0 / 5 步驟)</p>
-      <button class="btn-delete" onclick="resetLevel9()">重設輸入</button>
-    </div>
-    <div id="level9-result"></div>
-  </div>
-
-  <div id="screen-tribute" class="container app-screen">
-    <div class="island-badge">渡口交涉 · 前往感化院</div>
-    <h1 id="tribute-title" style="color: #2ed573;">恭喜 挑戰者 前六關挑戰成功！</h1>
-    <div class="prompt-box" style="text-align: center; background: #151a24; border-left-color: #ffa502; font-size: 22px; padding: 25px; line-height: 1.6;">
-      <span style="color: #ffa502; font-weight: bold;">此路是我開，此樹是我栽，<br>要從此路過，留下買路財。</span>
-    </div>
-    <div class="prompt-box" style="text-align: center;">
-      <label>反對遊戲已結束，請根據題目給出合適的價碼</label><br>
-      <input type="text" id="tributeInput" placeholder="請輸入答案..." autocomplete="off">
-    </div>
-    <button class="btn-success" onclick="submitTribute()">送出</button>
-    <div id="rehab-fallback-box" style="display: none; margin-top: 16px; padding: 12px; background: #151a24; border-radius: 8px; border: 1px solid #ffa502;">
-      若未自動跳轉，請點此進入感化院：<br>
-      <a id="rehab-fallback-link" href="#" target="_top" style="color: #2ed573; font-weight: bold; display: inline-block; margin-top: 8px;">前往感化院 ➔</a>
+  <div class="bottom-text">
+    <button class="enter" id="enterButton" type="button">
+      ENTER THE GATE →
+    </button>
+    <div class="tagline">
+      EVERY CHOICE HAS A CONSEQUENCE.
     </div>
   </div>
 
-  <script>
-    let currentNickname = "";
-    let currentSessionId = "";
-    let duration = 0;
-    let durationTimer;
-    let coverTimeLeft = 10;
-    let isCoverOver = false;
-    let coverCountdown;
-    let coverFailCount = 0;
-    let currentLevelIndex = 0;
-    let levelQueue = [];
-    let activeInterval = null;
-    let antiGameClearedLevels = 6;
-    let secretCode = [];
-    let remainingClues = 12;
-    let level9Steps = [];
-    let level9Target = [];
-    let level9StepCount = 0;
-    let level9PromptString = "";
-    let l1RandomText = "";
-    const ROUNDS_PER_GAME = 7;
+</div>
 
-    function createSessionId() {
-      return "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-    }
-    function recordPlayProgress(levelCount, onDone) {
-      const doneFn = typeof onDone === "function" ? onDone : () => {};
-      google.script.run
-        .withSuccessHandler((latestBoard) => {
-          if (Array.isArray(latestBoard) && document.getElementById('screen-rank').classList.contains('active')) {
-            showScores(latestBoard);
-          }
-          doneFn(latestBoard);
-        })
-        .withFailureHandler(() => doneFn())
-        .saveScore(currentNickname, levelCount, duration, currentSessionId);
-    }
-    function shuffleArray(array) {
-      let arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-    function buildLevelQueue() {
-      const scoreQuestionLevel = Math.random() < 0.5 ? 'runLevelScore0' : 'runLevelScore100';
-      let pool = [
-        'runLevel1',
-        Math.random() < 0.5 ? 'runLevel2' : 'runBlueball',
-        'runLevel3',
-        'runLevel4',
-        'runLevel5',
-        'runLevel6',
-        'runLevelBoba',
-        'runLevelSausage',
-        'runLevelBobaPhoto',
-        scoreQuestionLevel,
-        'runLevelCrash'
-      ];
-      return shuffleArray(pool).slice(0, ROUNDS_PER_GAME);
-    }
-    function showScreen(screenId) {
-      document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(screenId).classList.add('active');
-    }
-    function goToHome() {
-      if (durationTimer) clearInterval(durationTimer);
-      if (coverCountdown) clearInterval(coverCountdown);
-      if (activeInterval) clearInterval(activeInterval);
-      document.getElementById('nicknameInput').value = "";
-      showScreen('screen-home');
-    }
-    function openLeaderboard(summaryText = "") {
-      showScreen('screen-rank');
-      const banner = document.getElementById('rank-summary-banner');
-      if (summaryText) {
-        banner.innerText = summaryText;
-        banner.style.display = 'block';
-      } else {
-        banner.innerText = "";
-        banner.style.display = 'none';
-      }
-      document.getElementById('rankBody').innerHTML = "<tr><td colspan='4'>載入排行榜中...</td></tr>";
-      google.script.run
-        .withSuccessHandler(showScores)
-        .withFailureHandler(() => {
-          document.getElementById('rankBody').innerHTML = "<tr><td colspan='4' style='color:#ff4757;'>載入失敗！</td></tr>";
-        })
-        .getLeaderboard();
-    }
-    function showScores(data) {
-      let tbody = document.getElementById('rankBody');
-      tbody.innerHTML = "";
-      const rows = Array.isArray(data) ? data : [];
-      if (rows.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='4'>目前尚無任何挑戰紀錄，快來挑戰！</td></tr>";
-        return;
-      }
-      let currentRank = 1;
-      rows.forEach((row, index) => {
-        if (index > 0 && row.level < rows[index - 1].level) {
-          currentRank = index + 1;
-        }
-        let tr = document.createElement('tr');
-        tr.innerHTML = `<td>#${currentRank}</td><td>${row.nickname}</td><td>${row.level} 關</td><td>${row.duration} 秒</td>`;
-        tbody.appendChild(tr);
-      });
-    }
-    function deleteMyRecord() {
-      const defaultName = currentNickname || localStorage.getItem("game_nickname") || "";
-      let name = prompt("請輸入你要刪除的暱稱（Google Sheet 與排行榜紀錄將同步刪除）：", defaultName);
-      if (!name || !name.trim()) return;
-      const cleanName = name.trim();
-      const sessionToDelete = cleanName.toLowerCase() === String(currentNickname || '').trim().toLowerCase()
-        ? currentSessionId
-        : "";
-      document.getElementById('rankBody').innerHTML = "<tr><td colspan='4'>正在同步刪除紀錄...</td></tr>";
-      google.script.run
-        .withSuccessHandler((res) => {
-          const count = res && typeof res.deletedCount === "number" ? res.deletedCount : 0;
-          const board = res && Array.isArray(res.leaderboard) ? res.leaderboard : [];
-          showScores(board);
-          alert(`已從 Google Sheet 與排行榜同步刪除「${cleanName}」共 ${count} 筆紀錄。`);
-        })
-        .withFailureHandler(() => {
-          alert("刪除失敗，請稍後再試！");
-          openLeaderboard();
-        })
-        .deletePlayerRecords(cleanName, sessionToDelete);
-    }
-    function startGame() {
-      let inputVal = document.getElementById('nicknameInput').value.trim();
-      if (inputVal === "") {
-        alert("請先輸入暱稱才能開始挑戰！");
-        return;
-      }
-      currentNickname = inputVal;
-      currentSessionId = createSessionId();
-      localStorage.setItem("game_nickname", currentNickname);
-      localStorage.setItem("anti_game_session_id", currentSessionId);
-      localStorage.removeItem("open_rank_after_rehab");
-      duration = 0;
-      isCoverOver = false;
-      coverTimeLeft = 10;
-      levelQueue = buildLevelQueue();
-      currentLevelIndex = 0;
-      [
-        'cover', 'level1', 'level2', 'blueball',
-        'level3', 'level4', 'level5', 'level6',
-        'boba', 'sausage', 'boba-photo', 'score0', 'score100',
-        'crash', 'level8', 'level9'
-      ].forEach(s => {
-        let tag = document.getElementById('player-tag-' + s);
-        if (tag) tag.innerText = "挑戰者：" + currentNickname;
-      });
-      document.getElementById('cover-timer').innerText = "10";
-      document.getElementById('start-btn').style.display = 'inline-block';
-      document.getElementById('level8-game-area').style.display = 'block';
-      document.getElementById('level8-win-area').style.display = 'none';
-      showScreen('screen-cover');
-      recordPlayProgress(0);
-      durationTimer = setInterval(() => { duration++; }, 1000);
-      coverCountdown = setInterval(() => {
-        if (isCoverOver) return;
-        coverTimeLeft--;
-        let tElem = document.getElementById('cover-timer');
-        if (tElem) tElem.innerText = coverTimeLeft;
-        if (coverTimeLeft <= 0) {
-          clearInterval(coverCountdown);
-          isCoverOver = true;
-          coverFailCount = 0;
-          loadNextLevel();
-        }
-      }, 1000);
-    }
-    function handleCoverFail() {
-      if (durationTimer) clearInterval(durationTimer);
-      coverFailCount++;
-      let msg = "你不會真的照做吧";
-      if (coverFailCount >= 3) {
-        msg += "\n想想看，「請點擊遊戲開始鍵」的相反是什麼呢...";
-      }
-      recordPlayProgress(0, () => {
-        alert(msg);
-        goToHome();
-      });
-    }
-    function clickTrapButton(event) {
-      event.stopPropagation();
-      if (isCoverOver) return;
-      isCoverOver = true;
-      clearInterval(coverCountdown);
-      handleCoverFail();
-    }
-    function handleGlobalClick(event) {
-      let coverScreen = document.getElementById('screen-cover');
-      if (coverScreen && coverScreen.classList.contains('active') && !isCoverOver) {
-        if (event.target.tagName === 'BUTTON' || event.target.tagName === 'INPUT') return;
-        isCoverOver = true;
-        coverFailCount = 0;
-        clearInterval(coverCountdown);
-        loadNextLevel();
-      }
-    }
-    function loadNextLevel() {
-      if (activeInterval) clearInterval(activeInterval);
-      if (currentLevelIndex < levelQueue.length) {
-        let nextFunc = levelQueue[currentLevelIndex];
-        currentLevelIndex++;
-        window[nextFunc]();
-      } else {
-        startLevel8();
-      }
-    }
-    function generateRandomCode(len = 9) {
-      let chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let str = "";
-      for (let i = 0; i < len; i++) {
-        str += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return str;
-    }
-    function runLevel1() {
-      showScreen('screen-level1');
-      l1RandomText = generateRandomCode(9);
-      document.getElementById('l1-text').innerText = l1RandomText;
-      document.getElementById('input-area1').style.display = 'block';
-      document.getElementById('result1').innerHTML = "";
-      document.getElementById('playerInput1').value = "";
-      document.getElementById('level1-timer').innerText = "15";
-      let timeLeft = 15;
-      let isGameOver = false;
-      activeInterval = setInterval(() => {
-        if (isGameOver) return;
-        timeLeft--;
-        let tElem = document.getElementById('level1-timer');
-        if (tElem) tElem.innerText = timeLeft;
-        if (timeLeft <= 0) {
-          clearInterval(activeInterval);
-          isGameOver = true;
-          let val = document.getElementById('playerInput1').value.trim();
-          if (val.length === 0) passCurrentLevel(currentLevelIndex);
-          else failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function submitAnswer1() {
-      let val = document.getElementById('playerInput1').value.trim();
-      clearInterval(activeInterval);
-      if (val === "") passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevel2() {
-      showScreen('screen-level2');
-      document.getElementById('level2-options').style.display = 'block';
-      document.getElementById('level2-result').innerHTML = "";
-      document.getElementById('level2-timer').innerText = "5";
-      let timeLeft2 = 5;
-      activeInterval = setInterval(() => {
-        timeLeft2--;
-        let tElem = document.getElementById('level2-timer');
-        if (tElem) tElem.innerText = timeLeft2;
-        if (timeLeft2 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerLevel2(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('level2-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runBlueball() {
-      showScreen('screen-blueball');
-      document.getElementById('blueball-options').style.display = 'block';
-      document.getElementById('blueball-result').innerHTML = "";
-      document.getElementById('blueball-timer').innerText = "5";
-      let timeLeftBB = 5;
-      activeInterval = setInterval(() => {
-        timeLeftBB--;
-        let tElem = document.getElementById('blueball-timer');
-        if (tElem) tElem.innerText = timeLeftBB;
-        if (timeLeftBB <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerBlueball(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('blueball-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevel3() {
-      showScreen('screen-level3');
-      document.getElementById('level3-options').style.display = 'block';
-      document.getElementById('level3-result').innerHTML = "";
-      document.getElementById('level3-timer').innerText = "15";
-      let n1 = Math.floor(Math.random() * 10) + 10;
-      let n2 = Math.floor(Math.random() * 5) + 2;
-      let n3 = Math.floor(Math.random() * 10) + 10;
-      let realAns = (n1 * n2) - n3;
-      let fakeAns = realAns + (Math.random() > 0.5 ? 10 : -15);
-      document.getElementById('l3-question').innerHTML = `${n1} × ${n2} - ${n3} = ?`;
-      let btn1 = document.getElementById('l3-btn1');
-      let btn2 = document.getElementById('l3-btn2');
-      if (Math.random() > 0.5) {
-        btn1.innerText = realAns;
-        btn1.onclick = () => answerLevel3(true);
-        btn2.innerText = fakeAns;
-        btn2.onclick = () => answerLevel3(false);
-      } else {
-        btn1.innerText = fakeAns;
-        btn1.onclick = () => answerLevel3(false);
-        btn2.innerText = realAns;
-        btn2.onclick = () => answerLevel3(true);
-      }
-      let timeLeft3 = 15;
-      activeInterval = setInterval(() => {
-        timeLeft3--;
-        let tElem = document.getElementById('level3-timer');
-        if (tElem) tElem.innerText = timeLeft3;
-        if (timeLeft3 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerLevel3(isRealMathAnswer) {
-      clearInterval(activeInterval);
-      document.getElementById('level3-options').style.display = 'none';
-      if (isRealMathAnswer) failLevel(currentLevelIndex);
-      else passCurrentLevel(currentLevelIndex);
-    }
-    function runLevel4() {
-      showScreen('screen-level4');
-      document.getElementById('level4-options').style.display = 'block';
-      document.getElementById('level4-result').innerHTML = "";
-      document.getElementById('level4-timer').innerText = "5";
-      let timeLeft4 = 5;
-      activeInterval = setInterval(() => {
-        timeLeft4--;
-        let tElem = document.getElementById('level4-timer');
-        if (tElem) tElem.innerText = timeLeft4;
-        if (timeLeft4 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerLevel4(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('level4-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevel5() {
-      showScreen('screen-level5');
-      document.getElementById('level5-options').style.display = 'block';
-      document.getElementById('level5-result').innerHTML = "";
-      document.getElementById('level5-timer').innerText = "5";
-      let timeLeft5 = 5;
-      activeInterval = setInterval(() => {
-        timeLeft5--;
-        let tElem = document.getElementById('level5-timer');
-        if (tElem) tElem.innerText = timeLeft5;
-        if (timeLeft5 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerLevel5(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('level5-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevel6() {
-      showScreen('screen-level6');
-      document.getElementById('level6-options').style.display = 'block';
-      document.getElementById('level6-result').innerHTML = "";
-      document.getElementById('level6-timer').innerText = "10";
-      let timeLeft6 = 10;
-      activeInterval = setInterval(() => {
-        timeLeft6--;
-        let tElem = document.getElementById('level6-timer');
-        if (tElem) tElem.innerText = timeLeft6;
-        if (timeLeft6 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerLevel6(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('level6-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevelBoba() {
-      showScreen('screen-boba');
-      document.getElementById('boba-options').style.display = 'flex';
-      document.getElementById('boba-result').innerHTML = "";
-      document.getElementById('boba-timer').innerText = "10";
-      let timeLeftBoba = 10;
-      activeInterval = setInterval(() => {
-        timeLeftBoba--;
-        let tElem = document.getElementById('boba-timer');
-        if (tElem) tElem.innerText = timeLeftBoba;
-        if (timeLeftBoba <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerBoba(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('boba-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevelSausage() {
-      showScreen('screen-sausage');
-      document.getElementById('sausage-options').style.display = 'block';
-      document.getElementById('sausage-result').innerHTML = "";
-      document.getElementById('sausage-timer').innerText = "5";
-      let timeLeftSausage = 5;
-      activeInterval = setInterval(() => {
-        timeLeftSausage--;
-        let tElem = document.getElementById('sausage-timer');
-        if (tElem) tElem.innerText = timeLeftSausage;
-        if (timeLeftSausage <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerSausage(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('sausage-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevelBobaPhoto() {
-      showScreen('screen-boba-photo');
-      document.getElementById('boba-photo-options').style.display = 'block';
-      document.getElementById('boba-photo-result').innerHTML = "";
-      document.getElementById('boba-photo-timer').innerText = "5";
-      let timeLeftBobaPhoto = 5;
-      activeInterval = setInterval(() => {
-        timeLeftBobaPhoto--;
-        let tElem = document.getElementById('boba-photo-timer');
-        if (tElem) tElem.innerText = timeLeftBobaPhoto;
-        if (timeLeftBobaPhoto <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerBobaPhoto(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('boba-photo-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevelScore0() {
-      showScreen('screen-score0');
-      document.getElementById('score0-options').style.display = 'block';
-      document.getElementById('score0-result').innerHTML = "";
-      document.getElementById('score0-timer').innerText = "5";
-      let timeLeftScore0 = 5;
-      activeInterval = setInterval(() => {
-        timeLeftScore0--;
-        let tElem = document.getElementById('score0-timer');
-        if (tElem) tElem.innerText = timeLeftScore0;
-        if (timeLeftScore0 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerScore0(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('score0-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevelScore100() {
-      showScreen('screen-score100');
-      document.getElementById('score100-options').style.display = 'block';
-      document.getElementById('score100-result').innerHTML = "";
-      document.getElementById('score100-timer').innerText = "5";
-      let timeLeftScore100 = 5;
-      activeInterval = setInterval(() => {
-        timeLeftScore100--;
-        let tElem = document.getElementById('score100-timer');
-        if (tElem) tElem.innerText = timeLeftScore100;
-        if (timeLeftScore100 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerScore100(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('score100-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function runLevelCrash() {
-      showScreen('screen-crash');
-      document.getElementById('crash-options').style.display = 'block';
-      document.getElementById('crash-result').innerHTML = "";
-      document.getElementById('crash-timer').innerText = "10";
-      let timeLeftCrash = 10;
-      activeInterval = setInterval(() => {
-        timeLeftCrash--;
-        let tElem = document.getElementById('crash-timer');
-        if (tElem) tElem.innerText = timeLeftCrash;
-        if (timeLeftCrash <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-    function answerCrash(closedFakeModal) {
-      if (typeof event !== 'undefined' && event) event.stopPropagation();
-      clearInterval(activeInterval);
-      document.getElementById('crash-options').style.display = 'none';
-      if (closedFakeModal) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-    function passCurrentLevel(passedCount) {
-      recordPlayProgress(passedCount);
-      loadNextLevel();
-    }
-    function startLevel8() {
-      showScreen('screen-level8');
-      secretCode = [];
-      while (secretCode.length < 4) {
-        let r = Math.floor(Math.random() * 10).toString();
-        if (!secretCode.includes(r)) secretCode.push(r);
-      }
-      remainingClues = 12;
-      document.getElementById('clue-count').innerText = remainingClues;
-      document.getElementById('clue-history').innerHTML = "";
-      document.getElementById('clueInput').value = "";
-      document.getElementById('finalInput').value = "";
-      document.getElementById('level8-result').innerHTML = "";
-      document.getElementById('level8-game-area').style.display = 'block';
-      document.getElementById('level8-win-area').style.display = 'none';
-      let timeLeft8 = 360;
-      activeInterval = setInterval(() => {
-        timeLeft8--;
-        let tElem = document.getElementById('level8-timer');
-        if (tElem) tElem.innerText = timeLeft8;
-        if (timeLeft8 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(4);
-        }
-      }, 1000);
-    }
-    function submitClue() {
-      let val = document.getElementById('clueInput').value.trim();
-      if (!/^\d{4}$/.test(val)) {
-        alert("請輸入剛好 4 位數字！");
-        return;
-      }
-      if (new Set(val).size !== 4) {
-        alert("4個數字皆不可重複！");
-        return;
-      }
-      if (val === "938") {
-        if (activeInterval) clearInterval(activeInterval);
-        if (durationTimer) clearInterval(durationTimer);
-        alert("❤️ 謝謝你喜歡我們團隊！我們決定讓你休息，所以把你淘汰了！");
-        goToHome();
-        return;
-      }
-      if (remainingClues <= 0) {
-        alert("線索查詢次數已用完！");
-        return;
-      }
-      remainingClues--;
-      document.getElementById('clue-count').innerText = remainingClues;
-      let aCount = 0;
-      let bCount = 0;
-      let guessArr = val.split('');
-      guessArr.forEach((digit, idx) => {
-        if (digit === secretCode[idx]) {
-          aCount++;
-        } else if (secretCode.includes(digit)) {
-          bCount++;
-        }
-      });
-      let historyDiv = document.getElementById('clue-history');
-      historyDiv.innerHTML += `<div>猜: ${val} ➔ <strong>${aCount}A${bCount}B</strong> (剩餘線索: ${remainingClues})</div>`;
-      document.getElementById('clueInput').value = "";
-    }
-    function submitFinalAnswer() {
-      let val = document.getElementById('finalInput').value.trim();
-      if (!/^\d{4}$/.test(val)) {
-        alert("請輸入剛好 4 位數字！");
-        return;
-      }
-      if (new Set(val).size !== 4) {
-        alert("4個數字皆不可重複！");
-        return;
-      }
-      if (activeInterval) clearInterval(activeInterval);
-      if (durationTimer) clearInterval(durationTimer);
-      let guessArr = val.split('');
-      let hasOverlap = false;
-      guessArr.forEach((digit, idx) => {
-        if (digit === secretCode[idx] || secretCode.includes(digit)) {
-          hasOverlap = true;
-        }
-      });
-      if (hasOverlap) {
-        failLevel(4);
-      } else {
-        recordPlayProgress(5);
-        document.getElementById('level8-game-area').style.display = 'none';
-        let winArea = document.getElementById('level8-win-area');
-        winArea.style.display = 'block';
-        document.getElementById('win-message').innerHTML = `
-          挑戰者：<strong>${currentNickname}</strong><br>
-          總計耗時：<strong>${duration} 秒</strong><br>
-          <span style="color: #2ed573;">成功解開密碼！準備迎向最後一關大魔王！</span>
-        `;
-      }
-    }
-    function startLevel9() {
-      showScreen('screen-level9');
-      level9Steps = [];
-      let dirs = ['left', 'up', 'right', 'down'];
-      let dirNames = { 'left': '左', 'up': '上', 'right': '右', 'down': '下' };
-      let oppositeDirs = { 'left': 'right', 'right': 'left', 'up': 'down', 'down': 'up' };
-      let d1 = dirs[Math.floor(Math.random() * dirs.length)];
-      let count1 = Math.floor(Math.random() * 3) + 1;
-      let d2;
-      do {
-        d2 = dirs[Math.floor(Math.random() * dirs.length)];
-      } while (d2 === d1);
-      let count2 = Math.floor(Math.random() * 3) + 1;
-      level9StepCount = count1 + count2;
-      level9PromptString = `先${dirNames[d1]}${count1}下 ➔ 再${dirNames[d2]}${count2}下`;
-      document.getElementById('l9-prompt-text').innerText = `【${level9PromptString}】`;
-      level9Target = [];
-      for (let i = 0; i < count2; i++) {
-        level9Target.push(oppositeDirs[d2]);
-      }
-      for (let i = 0; i < count1; i++) {
-        level9Target.push(oppositeDirs[d1]);
-      }
-      document.getElementById('level9-progress').innerText = "目前已輸入：(0 / " + level9StepCount + " 步驟)";
-      let timeLeft9 = 15;
-      activeInterval = setInterval(() => {
-        timeLeft9--;
-        let tElem = document.getElementById('level9-timer');
-        if (tElem) tElem.innerText = timeLeft9;
-        if (timeLeft9 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(5);
-        }
-      }, 1000);
-    }
-    function recordLevel9Action(direction) {
-      level9Steps.push(direction);
-      document.getElementById('level9-progress').innerText = "目前已輸入：(" + level9Steps.length + " / " + level9StepCount + " 步驟)";
-      let currentIndex = level9Steps.length - 1;
-      if (level9Steps[currentIndex] !== level9Target[currentIndex]) {
-        clearInterval(activeInterval);
-        failLevel(5);
-        return;
-      }
-      if (level9Steps.length === level9Target.length) {
-        clearInterval(activeInterval);
-        if (durationTimer) clearInterval(durationTimer);
-        recordPlayProgress(antiGameClearedLevels);
-        showTributeScreen();
-      }
-    }
-    function resetLevel9() {
-      level9Steps = [];
-      document.getElementById('level9-progress').innerText = "目前已輸入：(" + level9Steps.length + " / " + level9StepCount + " 步驟)";
-    }
-    function showTributeScreen() {
-      showScreen('screen-tribute');
-      document.getElementById('tribute-title').innerText = `恭喜 ${currentNickname} 前六關挑戰成功！`;
-      document.getElementById('tributeInput').value = "";
-      document.getElementById('rehab-fallback-box').style.display = "none";
-    }
-    function navigateToRehab(targetUrl) {
-      const link = document.getElementById('rehab-fallback-link');
-      const box = document.getElementById('rehab-fallback-box');
-      if (link && box) {
-        link.href = targetUrl;
-        box.style.display = "block";
-      }
-      try {
-        if (window.top && window.top.location) {
-          window.top.location.href = targetUrl;
-          return;
-        }
-      } catch (e) {}
-      try {
-        window.location.href = targetUrl;
-      } catch (e) {
-        window.open(targetUrl, "_blank", "noopener,noreferrer");
-      }
-    }
-    function submitTribute() {
-      if (antiGameClearedLevels < 6) {
-        alert("必須先通過反對遊戲所有關卡，才能前往感化院！");
-        goToHome();
-        return;
-      }
-      let ans = document.getElementById('tributeInput').value.trim();
-      if (ans === "買路財") {
-        if (durationTimer) clearInterval(durationTimer);
-        if (activeInterval) clearInterval(activeInterval);
-        localStorage.setItem("game_nickname", currentNickname);
-        localStorage.setItem("anti_game_duration", String(duration));
-        localStorage.setItem("anti_game_cleared_levels", String(antiGameClearedLevels));
-        localStorage.setItem("anti_game_session_id", currentSessionId);
-        localStorage.setItem("rehab_unlocked", "1");
-        recordPlayProgress(antiGameClearedLevels, () => {
-          alert(`🎉 恭喜【${currentNickname}】通過反對遊戲與買路財考驗！接下來送你進感化院報到！`);
-          google.script.run
-            .withSuccessHandler((rehabUrl) => {
-              const cleanUrl = String(rehabUrl || "").trim();
-              if (!cleanUrl || cleanUrl.indexOf("你的感化院部署ID") >= 0) {
-                alert("請先在 Code.gs 的 REHAB_WEB_APP_URL 填入真實的感化院 /exec 網址！");
-                return;
-              }
-              const sep = cleanUrl.indexOf("?") >= 0 ? "&" : "?";
-              const targetUrl = `${cleanUrl}${sep}name=${encodeURIComponent(currentNickname)}&dur=${encodeURIComponent(duration)}&antiLevels=${encodeURIComponent(antiGameClearedLevels)}&sessionId=${encodeURIComponent(currentSessionId)}&unlocked=1`;
-              navigateToRehab(targetUrl);
-            })
-            .withFailureHandler((err) => {
-              alert("無法取得感化院網址：" + (err && err.message ? err.message : "請確認已部署網頁應用程式。"));
-            })
-            .getRehabUrl();
-        });
-      } else {
-        alert("再接再厲！");
-        goToHome();
-      }
-    }
-    function failLevel(levelCount) {
-      if (durationTimer) clearInterval(durationTimer);
-      if (activeInterval) clearInterval(activeInterval);
-      recordPlayProgress(levelCount, () => {
-        alert("再接再厲！");
-        goToHome();
-      });
-    }
-    function checkRehabReturn() {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = params.get("fromRehab") === "1" || params.get("openRank") === "1";
-      const fromStorage = localStorage.getItem("open_rank_after_rehab") === "1";
-      if (!fromUrl && !fromStorage) return;
-      localStorage.removeItem("open_rank_after_rehab");
-      const name = params.get("name") || localStorage.getItem("game_nickname") || currentNickname || "挑戰者";
-      const sessionId = params.get("sessionId") || localStorage.getItem("anti_game_session_id") || currentSessionId || "";
-      const antiLv = Number(params.get("antiLevels") || localStorage.getItem("anti_game_cleared_levels") || antiGameClearedLevels || 6);
-      const rehabLv = Number(params.get("rehabLevels") || localStorage.getItem("rehab_cleared_levels") || 0);
-      const totalLv = Number(params.get("totalLevels") || localStorage.getItem("total_cleared_levels") || (antiLv + rehabLv));
-      const totalDur = Number(params.get("dur") || localStorage.getItem("anti_game_duration") || duration || 0);
-      const summary = `🎉 【${name}】感化院通關完成！反對遊戲 ${antiLv} 關 ＋ 感化院 ${rehabLv} 關 ＝ 總計 ${totalLv} 關（耗時 ${totalDur} 秒）`;
-      showScreen('screen-rank');
-      const banner = document.getElementById('rank-summary-banner');
-      banner.innerText = summary;
-      banner.style.display = 'block';
-      document.getElementById('rankBody').innerHTML = "<tr><td colspan='4'>正在更新你的感化院總成績...</td></tr>";
-      google.script.run
-        .withSuccessHandler((latestBoard) => {
-          showScores(latestBoard);
-        })
-        .withFailureHandler(() => {
-          openLeaderboard(summary);
-        })
-        .saveScore(name, totalLv, totalDur, sessionId);
-    }
-    window.addEventListener("message", (event) => {
-      const data = event && event.data;
-      if (!data || data.type !== "REHAB_COMPLETE") return;
-      const name = data.nickname || localStorage.getItem("game_nickname") || "挑戰者";
-      const sessionId = data.sessionId || localStorage.getItem("anti_game_session_id") || currentSessionId || "";
-      const antiLv = Number(data.antiLevels ?? localStorage.getItem("anti_game_cleared_levels") ?? antiGameClearedLevels);
-      const rehabLv = Number(data.rehabLevels ?? 0);
-      const totalLv = Number(data.totalLevels ?? (antiLv + rehabLv));
-      const totalDur = Number(data.duration ?? localStorage.getItem("anti_game_duration") ?? duration ?? 0);
-      const summary = `🎉 【${name}】感化院通關完成！反對遊戲 ${antiLv} 關 ＋ 感化院 ${rehabLv} 關 ＝ 總計 ${totalLv} 關（耗時 ${totalDur} 秒）`;
-      showScreen('screen-rank');
-      const banner = document.getElementById('rank-summary-banner');
-      banner.innerText = summary;
-      banner.style.display = 'block';
-      google.script.run
-        .withSuccessHandler((latestBoard) => {
-          showScores(latestBoard);
-        })
-        .saveScore(name, totalLv, totalDur, sessionId);
-    });
-    window.addEventListener("DOMContentLoaded", checkRehabReturn);
-  </script>
+<script>
+(function () {
+  const button = document.getElementById('enterButton');
+  const scene = document.getElementById('scene');
+  let isEntering = false;
+
+  if (!button || !scene) return;
+
+  button.addEventListener('click', enterGate);
+
+  function enterGate() {
+    if (isEntering) return;
+    isEntering = true;
+
+    button.disabled = true;
+    button.textContent = 'THE JOURNEY BEGINS...';
+    scene.classList.add('opening');
+
+    // 等待石門動畫完成後直接前往反叛島
+    window.setTimeout(function () {
+      window.location.href = 'rebellisland.html';
+    }, 2700);
+  }
+})();
+</script>
+
 </body>
 </html>

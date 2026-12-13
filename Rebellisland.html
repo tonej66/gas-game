@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -448,7 +447,7 @@ for (let i = 0; i < 35; i++) {
   particleBox.appendChild(p);
 }
 
-/* 進入原本的反對遊戲 */
+/* 進入反對遊戲主程式 */
 function enterIsland() {
   const btn = document.getElementById('enterBtn');
   const scene = document.getElementById('scene');
@@ -462,40 +461,10 @@ function enterIsland() {
   scene.classList.add('departing');
 
   setTimeout(() => {
-    if (typeof google !== 'undefined' &&
-        google.script &&
-        google.script.run) {
-
-      google.script.run
-        .withSuccessHandler(function(url) {
-          if (url) {
-            window.top.location.href = url;
-          } else {
-            showError();
-          }
-        })
-        .withFailureHandler(showError)
-        .getAntiGameUrl();
-
-    } else {
-      // 本機預覽時顯示提示
-      loading.innerText =
-        '請部署為 Google Apps Script 網頁應用程式後測試完整流程。';
-      btn.disabled = false;
-      btn.innerText = '重新進入';
-    }
+    window.location.href = 'game.html';
   }, 2800);
-}
-
-function showError() {
-  document.getElementById('loading').innerText =
-    '連線失敗，請重新嘗試。';
-  document.getElementById('enterBtn').disabled = false;
-  document.getElementById('enterBtn').innerText = 'TRY AGAIN';
-  document.getElementById('scene').classList.remove('departing');
 }
 </script>
 
 </body>
 </html>
-

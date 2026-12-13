@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <title>感化院 - 矯正特訓</title>
@@ -374,7 +374,7 @@
   <!-- 第四關：正向選擇 -->
   <div id="screen-rehab-4" class="container rehab-screen">
     <h1>🏛️ 感化院：第四關（正向思考）</h1>
-    <div class="timer" id="r4-timer">5</div>
+    <div class="timer" id="r4-timer">15</div>
     <div class="prompt-box">
       老師說：「大家一起把教室整理乾淨！」你應該怎麼做？
     </div>
@@ -413,7 +413,7 @@
     let durationInterval = null;
     let stageInterval = null;
 
-    // 第二關設定：共 12 題，每題 4 秒內未按出或按錯即淘汰
+    // 第二關設定
     const R2_TOTAL_QUESTIONS = 12;
     const R2_PER_QUESTION_SEC = 4;
     const TIANZI_PAIRS = [
@@ -432,7 +432,7 @@
     let r2CorrectCount = 0;
     let r2AnsweredThisQuestion = false;
 
-    // 第三關隨機迷宮設定（11x11 白底黑線迷宮，限時 75 秒）
+    // 第三關隨機迷宮設定
     const MAZE_ROWS = 11;
     const MAZE_COLS = 11;
     const MAZE_TIME_LIMIT = 75;
@@ -456,32 +456,6 @@
         clearInterval(stageInterval);
         stageInterval = null;
       }
-    }
-
-    function getBaseAntiUrl(callback) {
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler((url) => {
-            const clean = String(url || '').trim();
-            callback(clean || window.location.href.split('?')[0]);
-          })
-          .withFailureHandler(() => {
-            callback(window.location.href.split('?')[0]);
-          })
-          .getAntiGameUrl();
-      } else {
-        callback(window.location.href.split('?')[0]);
-      }
-    }
-
-    function jumpTopSafe(url) {
-      try {
-        if (window.top && window.top.location) {
-          window.top.location.href = url;
-          return;
-        }
-      } catch (e) {}
-      window.location.href = url;
     }
 
     function returnToAntiGameRank(completedRehab) {
@@ -513,10 +487,7 @@
       }
 
       const qs = params.toString();
-      getBaseAntiUrl((baseUrl) => {
-        const sep = baseUrl.indexOf('?') >= 0 ? '&' : '?';
-        jumpTopSafe(qs ? `${baseUrl}${sep}${qs}` : baseUrl);
-      });
+      window.location.href = qs ? `game.html?${qs}` : 'game.html';
     }
 
     function failRehab(message) {
@@ -931,14 +902,9 @@
         總通關關卡：<strong style="color:#2ed573;">${totalLevels} 關</strong>｜總耗時：<strong>${elapsedDuration} 秒</strong>
       `;
       showRehabScreen('screen-rehab-done');
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run.saveScore(playerNickname, totalLevels, elapsedDuration, sessionId);
-      }
     }
 
     window.addEventListener('DOMContentLoaded', initRehab);
   </script>
 </body>
 </html>
-```[cite: 5]
