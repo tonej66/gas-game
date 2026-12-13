@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RE:FORM｜反叛島</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&display=swap');
+
+:root {
+  --white: #f4eee8;
+  --red: #b85d55;
+  --muted: rgba(244,238,232,.65);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  font-family: 'Noto Serif TC', serif;
+  background: #171a24;
+  color: var(--white);
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 620px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(181,112,105,.25), transparent 45%),
+    linear-gradient(180deg, #252b3a 0%, #4b4655 48%, #20232e 100%);
+}
+
+/* 遠方天空 */
+.sky-glow {
+  position: absolute;
+  width: 70vw;
+  height: 55vw;
+  max-height: 650px;
+  left: 50%;
+  top: 8%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,215,187,.22), transparent 68%);
+  filter: blur(25px);
+}
+
+/* 遠方島嶼 */
+.island {
+  position: absolute;
+  width: min(850px, 90vw);
+  height: 470px;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  animation: island-float 8s ease-in-out infinite;
+  filter: drop-shadow(0 35px 35px rgba(0,0,0,.35));
+}
+
+@keyframes island-float {
+  0%,100% { transform: translate(-50%,-50%); }
+  50% { transform: translate(-50%,calc(-50% - 12px)); }
+}
+
+.island svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 島嶼光暈 */
+.island-light {
+  position: absolute;
+  width: 55%;
+  height: 30%;
+  left: 22%;
+  top: 18%;
+  background: rgba(217,151,130,.17);
+  filter: blur(55px);
+  border-radius: 50%;
+}
+
+/* 雲霧 */
+.fog {
+  position: absolute;
+  width: 150%;
+  height: 30%;
+  left: -25%;
+  bottom: 10%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(225,219,221,.15),
+    rgba(225,219,221,.28),
+    transparent
+  );
+  filter: blur(35px);
+  animation: fog-move 18s ease-in-out infinite alternate;
+}
+
+.fog.two {
+  bottom: 26%;
+  opacity: .5;
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes fog-move {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+
+/* 漂浮微粒 */
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255,220,196,.8);
+  box-shadow: 0 0 12px rgba(255,180,150,.8);
+  animation: rise 9s linear infinite;
+}
+
+@keyframes rise {
+  from { transform: translateY(30px); opacity: 0; }
+  20% { opacity: .8; }
+  80% { opacity: .5; }
+  to { transform: translateY(-180px); opacity: 0; }
+}
+
+/* 前景山壁 */
+.foreground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 25%;
+  background: linear-gradient(180deg, transparent, #171923 75%);
+  pointer-events: none;
+}
+
+/* 文字 */
+.content {
+  position: absolute;
+  z-index: 5;
+  top: 8%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  padding: 0 20px;
+  animation: fade-in 2s ease both;
+}
+
+.eyebrow {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: .45em;
+  color: rgba(255,220,205,.7);
+  margin-bottom: 18px;
+}
+
+h1 {
+  font-size: clamp(35px, 6vw, 66px);
+  font-weight: 400;
+  letter-spacing: .18em;
+  margin: 0;
+  text-shadow: 0 4px 25px rgba(0,0,0,.25);
+}
+
+.subtitle {
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  letter-spacing: .35em;
+  margin-top: 15px;
+  color: var(--muted);
+}
+
+.description {
+  margin: 25px auto 0;
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 2.2;
+  letter-spacing: .08em;
+  color: rgba(255,255,255,.78);
+}
+
+/* 底部互動 */
+.bottom {
+  position: absolute;
+  z-index: 6;
+  bottom: 7%;
+  width: 100%;
+  text-align: center;
+  padding: 0 20px;
+  animation: fade-in 2.5s ease both;
+}
+
+.rule {
+  font-size: 13px;
+  letter-spacing: .12em;
+  color: rgba(255,255,255,.65);
+  margin-bottom: 23px;
+}
+
+.rule strong {
+  color: #f0b5a5;
+  font-weight: 500;
+}
+
+.enter-btn {
+  border: 1px solid rgba(255,220,205,.6);
+  color: white;
+  background: rgba(255,255,255,.04);
+  padding: 15px 42px;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: .25em;
+  cursor: pointer;
+  transition: .4s;
+  backdrop-filter: blur(8px);
+}
+
+.enter-btn:hover {
+  background: rgba(184,93,85,.35);
+  border-color: #e3b4a6;
+  box-shadow: 0 0 35px rgba(184,93,85,.25);
+  transform: translateY(-3px);
+}
+
+.enter-btn:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.hint {
+  margin-top: 18px;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  letter-spacing: .3em;
+  color: rgba(255,255,255,.4);
+}
+
+.loading {
+  display: none;
+  margin-top: 15px;
+  font-size: 12px;
+  color: #e9b7a9;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 點擊後的穿越效果 */
+.scene.departing .island {
+  animation: island-approach 3s ease-in forwards;
+}
+
+.scene.departing .content,
+.scene.departing .bottom {
+  animation: fade-out 1.3s ease forwards;
+}
+
+.scene.departing .fog {
+  opacity: 0;
+  transition: opacity 2s;
+}
+
+@keyframes island-approach {
+  to {
+    transform: translate(-50%,-42%) scale(2.2);
+    filter: brightness(1.6);
+  }
+}
+
+@keyframes fade-out {
+  to { opacity: 0; transform: translateY(-20px); }
+}
+
+@media (max-width: 600px) {
+  .island {
+    width: 125vw;
+    top: 48%;
+  }
+  .content { top: 9%; }
+  .description { font-size: 12px; }
+  .bottom { bottom: 6%; }
+}
+</style>
+</head>
+
+<body>
+<div class="scene" id="scene">
+
+  <div class="sky-glow"></div>
+
+  <div class="island">
+    <div class="island-light"></div>
+
+    <svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#77717b"/>
+          <stop offset="45%" stop-color="#454653"/>
+          <stop offset="100%" stop-color="#20232e"/>
+        </linearGradient>
+        <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#aaa0a0"/>
+          <stop offset="100%" stop-color="#686471"/>
+        </linearGradient>
+        <linearGradient id="redFlag" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c9786c"/>
+          <stop offset="100%" stop-color="#713c49"/>
+        </linearGradient>
+      </defs>
+
+      <!-- 島嶼底部 -->
+      <path d="M95 245
+        Q180 190 270 207
+        Q350 160 440 190
+        Q530 155 620 205
+        Q750 190 810 255
+        L735 330
+        L680 375
+        L625 350
+        L560 440
+        L490 395
+        L420 470
+        L355 390
+        L285 430
+        L235 350
+        L150 330 Z"
+        fill="url(#rock)"/>
+
+      <!-- 島嶼表面 -->
+      <path d="M95 245
+        Q180 190 270 207
+        Q350 160 440 190
+        Q530 155 620 205
+        Q750 190 810 255
+        Q720 290 620 278
+        Q500 305 380 282
+        Q230 310 95 245 Z"
+        fill="url(#top)"/>
+
+      <!-- 山丘 -->
+      <path d="M250 220 Q310 125 370 215
+        Q425 120 495 207
+        Q565 135 630 218
+        Q540 240 450 225
+        Q340 245 250 220"
+        fill="#575664"/>
+
+      <!-- 遠方建築 -->
+      <g fill="#343542">
+        <path d="M350 192 L350 116 L368 92 L386 116 L386 200 Z"/>
+        <path d="M420 190 L420 135 L435 115 L450 135 L450 193 Z"/>
+        <path d="M520 194 L520 105 L540 78 L560 105 L560 202 Z"/>
+        <path d="M580 202 L580 145 L595 127 L610 145 L610 205 Z"/>
+      </g>
+
+      <!-- 破碎的橋 -->
+      <path d="M180 245 L280 230 L310 240 L270 252 L200 260 Z"
+        fill="#8a8185" opacity=".8"/>
+      <path d="M325 240 L390 235 L415 246 L355 253 Z"
+        fill="#8a8185" opacity=".7"/>
+      <path d="M440 240 L490 244 L510 255 L455 252 Z"
+        fill="#8a8185" opacity=".6"/>
+
+      <!-- 旗桿與旗幟 -->
+      <g>
+        <path d="M690 200 L690 85" stroke="#272936" stroke-width="5"/>
+        <path d="M692 87 Q735 95 765 78 L750 118 Q720 125 692 112 Z"
+          fill="url(#redFlag)">
+          <animate attributeName="d"
+            dur="4s" repeatCount="indefinite"
+            values="
+            M692 87 Q735 95 765 78 L750 118 Q720 125 692 112 Z;
+            M692 87 Q735 75 765 98 L750 118 Q720 105 692 112 Z;
+            M692 87 Q735 95 765 78 L750 118 Q720 125 692 112 Z"/>
+        </path>
+      </g>
+
+      <!-- 懸浮碎石 -->
+      <path d="M120 320 L145 310 L160 325 L140 340 Z" fill="#77717b"/>
+      <path d="M760 345 L790 330 L810 350 L785 365 Z" fill="#5b5968"/>
+      <path d="M460 400 L480 390 L500 410 L475 420 Z" fill="#4a4b59"/>
+    </svg>
+  </div>
+
+  <div class="fog"></div>
+  <div class="fog two"></div>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="content">
+    <div class="eyebrow">BEYOND THE GATE</div>
+    <h1>反叛島</h1>
+    <div class="subtitle">REBEL ISLAND</div>
+
+    <div class="description">
+      這裡沒有標準答案。<br>
+      每一條規則，都可能是一場陷阱。<br>
+      你準備好挑戰自己的直覺了嗎？
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="rule">
+      當有人叫你 <strong>向前</strong>，你是否敢於停下？
+    </div>
+
+    <button class="enter-btn" id="enterBtn" onclick="enterIsland()">
+      ENTER THE ISLAND
+    </button>
+
+    <div class="hint">EVERY CHOICE HAS A CONSEQUENCE</div>
+    <div class="loading" id="loading">正在穿越島嶼……</div>
+  </div>
+
+  <div class="foreground"></div>
+</div>
+
+<script>
+/* 製造漂浮微粒 */
+const particleBox = document.getElementById('particles');
+
+for (let i = 0; i < 35; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.top = (35 + Math.random() * 65) + '%';
+  p.style.animationDelay = Math.random() * 9 + 's';
+  p.style.animationDuration = (6 + Math.random() * 8) + 's';
+  particleBox.appendChild(p);
+}
+
+/* 進入原本的反對遊戲 */
+function enterIsland() {
+  const btn = document.getElementById('enterBtn');
+  const scene = document.getElementById('scene');
+  const loading = document.getElementById('loading');
+
+  if (btn.disabled) return;
+
+  btn.disabled = true;
+  btn.innerText = 'ENTERING...';
+  loading.style.display = 'block';
+  scene.classList.add('departing');
+
+  setTimeout(() => {
+    if (typeof google !== 'undefined' &&
+        google.script &&
+        google.script.run) {
+
+      google.script.run
+        .withSuccessHandler(function(url) {
+          if (url) {
+            window.top.location.href = url;
+          } else {
+            showError();
+          }
+        })
+        .withFailureHandler(showError)
+        .getAntiGameUrl();
+
+    } else {
+      // 本機預覽時顯示提示
+      loading.innerText =
+        '請部署為 Google Apps Script 網頁應用程式後測試完整流程。';
+      btn.disabled = false;
+      btn.innerText = '重新進入';
+    }
+  }, 2800);
+}
+
+function showError() {
+  document.getElementById('loading').innerText =
+    '連線失敗，請重新嘗試。';
+  document.getElementById('enterBtn').disabled = false;
+  document.getElementById('enterBtn').innerText = 'TRY AGAIN';
+  document.getElementById('scene').classList.remove('departing');
+}
+</script>
+
+</body>
+</html>
+

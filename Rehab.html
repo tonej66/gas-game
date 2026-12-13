@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>感化院 - 矯正特訓</title>
+  <style>
+    body {
+      font-family: 'Microsoft JhengHei', sans-serif;
+      background-color: #14191f;
+      color: #ffffff;
+      text-align: center;
+      padding-top: 24px;
+      margin: 0;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #222b35;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      border: 1px solid #334155;
+    }
+    h1 {
+      color: #2ed573;
+      margin-top: 0;
+    }
+    .subtitle {
+      color: #ffa502;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+    .info-box {
+      background: #182028;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin: 14px 0;
+      border-left: 5px solid #2ed573;
+      text-align: left;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+    .rule-box {
+      background: #182028;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin: 14px 0;
+      border-left: 5px solid #ffa502;
+      text-align: left;
+      line-height: 1.75;
+      font-size: 15px;
+    }
+    .rule-title {
+      color: #ffa502;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .rule-box ul {
+      margin: 6px 0 0 0;
+      padding-left: 20px;
+    }
+    .rule-box li {
+      margin-bottom: 4px;
+    }
+    .prompt-box {
+      background: #2e3a47;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 18px;
+      margin: 16px 0;
+      border-left: 5px solid #ffa502;
+      line-height: 1.6;
+    }
+    .timer {
+      font-size: 42px;
+      font-weight: bold;
+      color: #ffa502;
+      margin: 8px 0;
+    }
+    .timer.urgent {
+      color: #ff4757;
+    }
+    input[type="text"] {
+      width: 84%;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #64748b;
+      background: #0f1419;
+      color: #ffffff;
+      margin-top: 10px;
+      text-align: center;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 17px;
+      background-color: #2ed573;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 10px 6px 0 6px;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #7bed9f;
+    }
+    .btn-secondary {
+      background-color: #475569;
+      color: #ffffff;
+    }
+    .btn-secondary:hover {
+      background-color: #64748b;
+    }
+    .option-btn {
+      display: block;
+      width: 88%;
+      margin: 10px auto;
+      background: #182028;
+      color: #ffffff;
+      border: 2px solid #475569;
+    }
+    .option-btn:hover {
+      background: #2b3846;
+      border-color: #2ed573;
+    }
+    /* 第二關：田字格題目卡 + 選項按鈕 */
+    .tianzi-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 14px 0;
+    }
+    .tianzi-frame {
+      width: 148px;
+      height: 148px;
+      background: #fdf8e6;
+      border: 4px solid #f6d365;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+    .tianzi-inner {
+      width: 118px;
+      height: 118px;
+      border: 2px solid #e5989b;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tianzi-inner::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed rgba(229, 152, 155, 0.85);
+    }
+    .tianzi-inner::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      border-left: 1px dashed rgba(229, 152, 155, 0.85);
+    }
+    .tianzi-char {
+      position: relative;
+      z-index: 2;
+      font-family: "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif;
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 1;
+      user-select: none;
+    }
+    .color-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 520px;
+      margin-top: 16px;
+    }
+    @media (max-width: 520px) {
+      .color-choices {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .choice-color-btn {
+      margin: 0;
+      padding: 13px 10px;
+      font-size: 18px;
+      border-radius: 8px;
+      background: #182028;
+      color: #ffffff;
+      border: 2px solid #475569;
+    }
+    .choice-color-btn:hover {
+      background: #2b3846;
+      border-color: #ffa502;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      color: #cbd5e1;
+      margin-top: 12px;
+      padding: 0 4px;
+    }
+    /* 第三關：白底黑線紙上迷宮風格 */
+    .line-maze-wrapper {
+      display: inline-block;
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      margin: 10px auto 14px auto;
+    }
+    .line-maze-board {
+      display: grid;
+      background: #ffffff;
+    }
+    .line-maze-cell {
+      width: 30px;
+      height: 30px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: #ffffff;
+      color: #111111;
+      user-select: none;
+      position: relative;
+    }
+    @media (max-width: 480px) {
+      .line-maze-cell {
+        width: 24px;
+        height: 24px;
+        font-size: 15px;
+      }
+    }
+    .line-maze-cell.visited::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2ed573;
+    }
+    .line-maze-cell.player::after,
+    .line-maze-cell.exit::after {
+      display: none;
+    }
+    .dpad {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .dpad-row {
+      display: flex;
+      gap: 8px;
+    }
+    .dpad-btn {
+      width: 56px;
+      height: 48px;
+      padding: 0;
+      margin: 0;
+      font-size: 22px;
+      background: #e2e8f0;
+      color: #0f172a;
+      border-radius: 8px;
+    }
+    .dpad-btn:hover {
+      background: #ffffff;
+    }
+    .dpad-btn:active {
+      background: #2ed573;
+    }
+    .rehab-screen {
+      display: none;
+    }
+    .rehab-screen.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- 檢查 / 歡迎畫面 -->
+  <div id="screen-rehab-intro" class="container rehab-screen active">
+    <h1>🏛️ 感化院矯正中心</h1>
+    <p class="subtitle">反對遊戲已結束，現在開始接受正能量與守規矩特訓（共 5 關）！</p>
+    <div class="info-box">
+      <div>挑戰者：<strong id="rehab-player-name">載入中...</strong></div>
+      <div>反對遊戲通關數：<strong id="rehab-anti-levels">0</strong> / 6 關</div>
+      <div>目前累計時長：<strong id="rehab-dur">0</strong> 秒</div>
+    </div>
+
+    <div class="rule-box">
+      <div class="rule-title">【矯正規則】規則反轉！請選擇「正確、守規矩」的作答方式！</div>
+      <div>離開反對遊戲後，感化院要求你改過自新：</div>
+      <ul>
+        <li><strong>作答原則：</strong>選擇題與情境題請選正確／正向的答案，打字關卡請一字不漏輸入指定內容。</li>
+        <li><strong>限時與淘汰：</strong>部分關卡設有嚴格倒數，逾時或違規將判定失敗。</li>
+        <li><strong>目標：</strong>連續通過 5 關矯正特訓，累計總關卡數與耗時登上排行榜！</li>
+      </ul>
+    </div>
+
+    <div id="rehab-status-msg" class="prompt-box">正在確認通關資格...</div>
+    <button id="btn-start-rehab" onclick="startRehabStage1()" style="display:none;">開始感化特訓</button>
+    <button class="btn-secondary" onclick="returnToAntiGameRank(false)">返回反對遊戲</button>
+  </div>
+
+  <!-- 第一關：乖乖打字（10 秒限時） -->
+  <div id="screen-rehab-1" class="container rehab-screen">
+    <h1>🏛️ 感化院：第一關（守規矩）</h1>
+    <div class="timer" id="r1-timer">10</div>
+    <div class="prompt-box">
+      反對遊戲已結束，請乖乖照著題目一字不漏輸入：<br>
+      <strong style="color:#2ed573; font-size:22px;">我以後會乖乖聽話</strong>
+    </div>
+    <input type="text" id="r1-input" placeholder="請輸入：我以後會乖乖聽話" autocomplete="off"><br>
+    <button onclick="checkRehab1()">送出矯正</button>
+  </div>
+
+  <!-- 第二關：田字格字色辨識（共 12 題，每題 4 秒限時淘汰） -->
+  <div id="screen-rehab-2" class="container rehab-screen">
+    <h1>🏛️ 感化院：第二關（專注辨識）</h1>
+    <div class="timer" id="r2-timer">4</div>
+    <div id="r2-question-text" class="prompt-box">
+      請看田字格中的字，選出正確的<strong>字體顏色</strong>（4 秒內未按出直接淘汰！）：
+    </div>
+    <div class="tianzi-stage">
+      <div class="tianzi-frame">
+        <div class="tianzi-inner">
+          <span id="r2-tianzi-char" class="tianzi-char">綠</span>
+        </div>
+      </div>
+      <div id="r2-choice-grid" class="color-choices"></div>
+    </div>
+    <div class="status-bar">
+      <span>進度：<strong id="r2-progress">1 / 12</strong></span>
+      <span>已答對：<strong id="r2-correct">0</strong> / 12</span>
+    </div>
+  </div>
+
+  <!-- 第三關：隨機白底黑線迷宮 -->
+  <div id="screen-rehab-3" class="container rehab-screen">
+    <h1>🏛️ 感化院：第三關（迷途矯正）</h1>
+    <div class="timer" id="r3-timer">75</div>
+    <div class="prompt-box">
+      沿著白色通道走到右下角出口（🚪）！可按下方<strong>上下左右按鈕</strong>或鍵盤方向鍵移動。
+    </div>
+    <div class="line-maze-wrapper">
+      <div id="r3-maze-board" class="line-maze-board"></div>
+    </div>
+    <br>
+    <div class="dpad">
+      <button type="button" class="dpad-btn" onclick="moveMaze('up')">↑</button>
+      <div class="dpad-row">
+        <button type="button" class="dpad-btn" onclick="moveMaze('left')">←</button>
+        <button type="button" class="dpad-btn" onclick="moveMaze('down')">↓</button>
+        <button type="button" class="dpad-btn" onclick="moveMaze('right')">→</button>
+      </div>
+    </div>
+    <div style="margin-top:10px; color:#cbd5e1;">移動步數：<strong id="r3-steps">0</strong></div>
+  </div>
+
+  <!-- 第四關：正向選擇 -->
+  <div id="screen-rehab-4" class="container rehab-screen">
+    <h1>🏛️ 感化院：第四關（正向思考）</h1>
+    <div class="timer" id="r4-timer">5</div>
+    <div class="prompt-box">
+      老師說：「大家一起把教室整理乾淨！」你應該怎麼做？
+    </div>
+    <button class="option-btn" onclick="checkRehab4(true)">一起把垃圾丟進垃圾桶並整理桌面</button>
+    <button class="option-btn" onclick="checkRehab4(false)">故意把紙揉成球亂丟</button>
+  </div>
+
+  <!-- 第五關：指定句子打字（25 秒限時，禁止貼上） -->
+  <div id="screen-rehab-5" class="container rehab-screen">
+    <h1>🏛️ 感化院：第五關（真心告白）</h1>
+    <div class="timer" id="r5-timer">25</div>
+    <div class="prompt-box">
+      反對遊戲已結束，請自己打字輸入（本關禁止貼上）：<br>
+      <strong style="color:#2ed573; font-size:20px;">938製作團隊設計的遊戲很好玩，我非常喜歡。</strong>
+    </div>
+    <input type="text" id="r5-input" placeholder="請自己打字輸入，禁止貼上" autocomplete="off"><br>
+    <button onclick="checkRehab5()">送出矯正</button>
+  </div>
+
+  <!-- 感化完成畫面 -->
+  <div id="screen-rehab-done" class="container rehab-screen">
+    <h1>🎉 感化院矯正完成！</h1>
+    <div class="prompt-box" id="rehab-final-summary">正在結算成績...</div>
+    <button onclick="returnToAntiGameRank(true)">回到排行榜查看總成績</button>
+  </div>
+
+  <script>
+    const REQUIRED_ANTI_LEVELS = 6;
+    const TOTAL_REHAB_STAGES = 5;
+
+    let playerNickname = "";
+    let sessionId = "";
+    let antiLevels = 0;
+    let rehabCleared = 0;
+    let elapsedDuration = 0;
+    let durationInterval = null;
+    let stageInterval = null;
+
+    // 第二關設定：共 12 題，每題 4 秒內未按出或按錯即淘汰
+    const R2_TOTAL_QUESTIONS = 12;
+    const R2_PER_QUESTION_SEC = 4;
+    const TIANZI_PAIRS = [
+      { char: "綠", colorName: "紫色", colorHex: "#8e44ad" },
+      { char: "黃", colorName: "紅色", colorHex: "#e74c3c" },
+      { char: "綠", colorName: "紅色", colorHex: "#ff4757" },
+      { char: "藍", colorName: "藍色", colorHex: "#2980b9" },
+      { char: "紅", colorName: "黃色", colorHex: "#f1c40f" },
+      { char: "灰", colorName: "綠色", colorHex: "#2ecc71" },
+      { char: "橘", colorName: "灰色", colorHex: "#7f8c8d" },
+      { char: "黃", colorName: "橘色", colorHex: "#e67e22" }
+    ];
+    const ALL_COLOR_OPTIONS = ["紅色", "藍色", "黃色", "綠色", "灰色", "橘色", "紫色"];
+    let r2AnswerColor = "紫色";
+    let r2QuestionIndex = 0;
+    let r2CorrectCount = 0;
+    let r2AnsweredThisQuestion = false;
+
+    // 第三關隨機迷宮設定（11x11 白底黑線迷宮，限時 75 秒）
+    const MAZE_ROWS = 11;
+    const MAZE_COLS = 11;
+    const MAZE_TIME_LIMIT = 75;
+    let mazeGrid = [];
+    let mazePlayer = { r: 0, c: 0 };
+    let mazeSteps = 0;
+    let mazeVisited = new Set(["0,0"]);
+
+    function showRehabScreen(id) {
+      document.querySelectorAll('.rehab-screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) target.classList.add('active');
+    }
+
+    function clearTimers() {
+      if (durationInterval) {
+        clearInterval(durationInterval);
+        durationInterval = null;
+      }
+      if (stageInterval) {
+        clearInterval(stageInterval);
+        stageInterval = null;
+      }
+    }
+
+    function getBaseAntiUrl(callback) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((url) => {
+            const clean = String(url || '').trim();
+            callback(clean || window.location.href.split('?')[0]);
+          })
+          .withFailureHandler(() => {
+            callback(window.location.href.split('?')[0]);
+          })
+          .getAntiGameUrl();
+      } else {
+        callback(window.location.href.split('?')[0]);
+      }
+    }
+
+    function jumpTopSafe(url) {
+      try {
+        if (window.top && window.top.location) {
+          window.top.location.href = url;
+          return;
+        }
+      } catch (e) {}
+      window.location.href = url;
+    }
+
+    function returnToAntiGameRank(completedRehab) {
+      clearTimers();
+      const totalLevels = antiLevels + rehabCleared;
+      localStorage.setItem('game_nickname', playerNickname);
+      localStorage.setItem('anti_game_cleared_levels', String(antiLevels));
+      localStorage.setItem('rehab_cleared_levels', String(rehabCleared));
+      localStorage.setItem('total_cleared_levels', String(totalLevels));
+      localStorage.setItem('anti_game_duration', String(elapsedDuration));
+      if (sessionId) localStorage.setItem('anti_game_session_id', sessionId);
+
+      if (completedRehab) {
+        localStorage.setItem('open_rank_after_rehab', '1');
+      } else {
+        localStorage.removeItem('open_rank_after_rehab');
+      }
+
+      const params = new URLSearchParams();
+      if (completedRehab) {
+        params.set('fromRehab', '1');
+        params.set('openRank', '1');
+        params.set('name', playerNickname);
+        params.set('antiLevels', String(antiLevels));
+        params.set('rehabLevels', String(rehabCleared));
+        params.set('totalLevels', String(totalLevels));
+        params.set('dur', String(elapsedDuration));
+        if (sessionId) params.set('sessionId', sessionId);
+      }
+
+      const qs = params.toString();
+      getBaseAntiUrl((baseUrl) => {
+        const sep = baseUrl.indexOf('?') >= 0 ? '&' : '?';
+        jumpTopSafe(qs ? `${baseUrl}${sep}${qs}` : baseUrl);
+      });
+    }
+
+    function failRehab(message) {
+      clearTimers();
+      alert(message || '感化失敗，再接再厲！');
+      returnToAntiGameRank(false);
+    }
+
+    function initRehab() {
+      const params = new URLSearchParams(window.location.search);
+      playerNickname = (params.get('name') || localStorage.getItem('game_nickname') || '').trim();
+      sessionId = (params.get('sessionId') || localStorage.getItem('anti_game_session_id') || '').trim();
+      antiLevels = Number(params.get('antiLevels') || localStorage.getItem('anti_game_cleared_levels') || 0);
+      elapsedDuration = Number(params.get('dur') || localStorage.getItem('anti_game_duration') || 0);
+      const unlockedFlag = params.get('unlocked') === '1' || localStorage.getItem('rehab_unlocked') === '1';
+
+      document.getElementById('rehab-player-name').innerText = playerNickname || '未命名挑戰者';
+      document.getElementById('rehab-anti-levels').innerText = String(antiLevels);
+      document.getElementById('rehab-dur').innerText = String(elapsedDuration);
+
+      const statusEl = document.getElementById('rehab-status-msg');
+      const startBtn = document.getElementById('btn-start-rehab');
+
+      const r5Input = document.getElementById('r5-input');
+      if (r5Input) {
+        r5Input.addEventListener('paste', (e) => {
+          e.preventDefault();
+          alert('第五關不能用貼上的喔，請乖乖自己打字！');
+        });
+        r5Input.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+        });
+      }
+
+      if (!unlockedFlag || antiLevels < REQUIRED_ANTI_LEVELS || !playerNickname) {
+        statusEl.innerHTML = `尚未通過反對遊戲全部 ${REQUIRED_ANTI_LEVELS} 關（目前 ${antiLevels} 關），請先完成反對遊戲後再進入感化院！`;
+        startBtn.style.display = 'none';
+        return;
+      }
+
+      statusEl.innerHTML = `已確認 <strong>${playerNickname}</strong> 通過反對遊戲 ${antiLevels} 關！按下下方按鈕開始 ${TOTAL_REHAB_STAGES} 關感化特訓。`;
+      startBtn.style.display = 'inline-block';
+
+      durationInterval = setInterval(() => {
+        elapsedDuration++;
+        const durEl = document.getElementById('rehab-dur');
+        if (durEl) durEl.innerText = String(elapsedDuration);
+      }, 1000);
+    }
+
+    /* ---------------- 第一關（10 秒） ---------------- */
+    function startRehabStage1() {
+      if (stageInterval) clearInterval(stageInterval);
+      rehabCleared = 0;
+      showRehabScreen('screen-rehab-1');
+      const inputEl = document.getElementById('r1-input');
+      inputEl.value = '';
+      inputEl.focus();
+
+      let left = 10;
+      const timerEl = document.getElementById('r1-timer');
+      timerEl.innerText = String(left);
+      timerEl.classList.remove('urgent');
+
+      stageInterval = setInterval(() => {
+        left--;
+        timerEl.innerText = String(left);
+        if (left <= 3) timerEl.classList.add('urgent');
+        if (left <= 0) {
+          failRehab('時間到，感化第一關失敗！');
+        }
+      }, 1000);
+    }
+
+    function checkRehab1() {
+      const val = document.getElementById('r1-input').value.trim();
+      if (val === '') {
+        rehabCleared = 0;
+        failRehab('反對遊戲已結束，空白直接送出視為挑戰失敗！');
+        return;
+      }
+      if (val !== '我以後會乖乖聽話') {
+        alert('請一字不漏輸入「我以後會乖乖聽話」喔！');
+        return;
+      }
+      if (stageInterval) clearInterval(stageInterval);
+      rehabCleared = 1;
+      startRehabStage2();
+    }
+
+    /* ---------------- 第二關：田字格字色辨識（12 題、每題 4 秒限時淘汰） ---------------- */
+    function startRehabStage2() {
+      if (stageInterval) clearInterval(stageInterval);
+      showRehabScreen('screen-rehab-2');
+      r2QuestionIndex = 0;
+      r2CorrectCount = 0;
+      document.getElementById('r2-correct').innerText = '0';
+      startNextTianziQuestion();
+    }
+
+    function startNextTianziQuestion() {
+      if (stageInterval) {
+        clearInterval(stageInterval);
+        stageInterval = null;
+      }
+      r2QuestionIndex++;
+      r2AnsweredThisQuestion = false;
+
+      document.getElementById('r2-progress').innerText = `${r2QuestionIndex} / ${R2_TOTAL_QUESTIONS}`;
+
+      const pair = TIANZI_PAIRS[Math.floor(Math.random() * TIANZI_PAIRS.length)];
+      r2AnswerColor = pair.colorName;
+
+      const charEl = document.getElementById('r2-tianzi-char');
+      charEl.innerText = pair.char;
+      charEl.style.color = pair.colorHex;
+
+      document.getElementById('r2-question-text').innerHTML =
+        `第 ${r2QuestionIndex} 題：請選出正確的<strong>字體顏色</strong>（${R2_PER_QUESTION_SEC} 秒內未按出直接淘汰！）：`;
+
+      const distractors = ALL_COLOR_OPTIONS.filter(c => c !== r2AnswerColor)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 5);
+      const options = [r2AnswerColor, ...distractors].sort(() => Math.random() - 0.5);
+
+      const grid = document.getElementById('r2-choice-grid');
+      grid.innerHTML = '';
+
+      options.forEach((optName) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-color-btn';
+        btn.innerText = optName;
+        btn.onclick = () => handleTianziPick(optName);
+        grid.appendChild(btn);
+      });
+
+      let left = R2_PER_QUESTION_SEC;
+      const timerEl = document.getElementById('r2-timer');
+      timerEl.innerText = String(left);
+      timerEl.classList.remove('urgent');
+
+      stageInterval = setInterval(() => {
+        left--;
+        timerEl.innerText = String(Math.max(0, left));
+        if (left <= 1) {
+          timerEl.classList.add('urgent');
+        }
+        if (left <= 0 && !r2AnsweredThisQuestion) {
+          r2AnsweredThisQuestion = true;
+          failRehab(`第 ${r2QuestionIndex} 題在 ${R2_PER_QUESTION_SEC} 秒內沒有按出來，淘汰！`);
+        }
+      }, 1000);
+    }
+
+    function handleTianziPick(pickedName) {
+      if (r2AnsweredThisQuestion) return;
+      r2AnsweredThisQuestion = true;
+      if (stageInterval) {
+        clearInterval(stageInterval);
+        stageInterval = null;
+      }
+
+      if (pickedName !== r2AnswerColor) {
+        failRehab(`第 ${r2QuestionIndex} 題答錯囉！這題字體顏色是「${r2AnswerColor}」，淘汰！`);
+        return;
+      }
+
+      r2CorrectCount++;
+      document.getElementById('r2-correct').innerText = String(r2CorrectCount);
+
+      if (r2QuestionIndex >= R2_TOTAL_QUESTIONS) {
+        rehabCleared = 2;
+        startRehabStage3();
+      } else {
+        startNextTianziQuestion();
+      }
+    }
+
+    /* ---------------- 第三關：隨機白底黑線迷宮 ---------------- */
+    function generateRandomMaze(rows, cols) {
+      const grid = Array.from({ length: rows }, () =>
+        Array.from({ length: cols }, () => ({
+          top: true,
+          right: true,
+          bottom: true,
+          left: true,
+          visited: false
+        }))
+      );
+
+      const stack = [{ r: 0, c: 0 }];
+      grid[0][0].visited = true;
+
+      const dirs = [
+        { dr: -1, dc: 0, wall: 'top', opp: 'bottom' },
+        { dr: 0, dc: 1, wall: 'right', opp: 'left' },
+        { dr: 1, dc: 0, wall: 'bottom', opp: 'top' },
+        { dr: 0, dc: -1, wall: 'left', opp: 'right' }
+      ];
+
+      while (stack.length > 0) {
+        const curr = stack[stack.length - 1];
+        const neighbors = [];
+
+        for (const d of dirs) {
+          const nr = curr.r + d.dr;
+          const nc = curr.c + d.dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc].visited) {
+            neighbors.push({ nr, nc, wall: d.wall, opp: d.opp });
+          }
+        }
+
+        if (neighbors.length > 0) {
+          const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+          grid[curr.r][curr.c][pick.wall] = false;
+          grid[pick.nr][pick.nc][pick.opp] = false;
+          grid[pick.nr][pick.nc].visited = true;
+          stack.push({ r: pick.nr, c: pick.nc });
+        } else {
+          stack.pop();
+        }
+      }
+
+      grid[0][0].left = false;
+      grid[rows - 1][cols - 1].right = false;
+
+      return grid;
+    }
+
+    function startRehabStage3() {
+      if (stageInterval) clearInterval(stageInterval);
+      showRehabScreen('screen-rehab-3');
+
+      mazeGrid = generateRandomMaze(MAZE_ROWS, MAZE_COLS);
+      mazePlayer = { r: 0, c: 0 };
+      mazeSteps = 0;
+      mazeVisited = new Set(['0,0']);
+      document.getElementById('r3-steps').innerText = '0';
+      renderMazeBoard();
+
+      let left = MAZE_TIME_LIMIT;
+      const timerEl = document.getElementById('r3-timer');
+      timerEl.innerText = String(left);
+      timerEl.classList.remove('urgent');
+
+      stageInterval = setInterval(() => {
+        left--;
+        timerEl.innerText = String(left);
+        if (left <= 10) timerEl.classList.add('urgent');
+        if (left <= 0) {
+          failRehab('時間到，感化第三關迷宮失敗！');
+        }
+      }, 1000);
+    }
+
+    function renderMazeBoard() {
+      const board = document.getElementById('r3-maze-board');
+      board.style.gridTemplateColumns = `repeat(${MAZE_COLS}, auto)`;
+      board.innerHTML = '';
+
+      const wallStyle = '3px solid #111111';
+      const openStyle = '3px solid transparent';
+
+      for (let r = 0; r < MAZE_ROWS; r++) {
+        for (let c = 0; c < MAZE_COLS; c++) {
+          const cellData = mazeGrid[r][c];
+          const cell = document.createElement('div');
+          cell.className = 'line-maze-cell';
+
+          cell.style.borderTop = cellData.top ? wallStyle : openStyle;
+          cell.style.borderRight = cellData.right ? wallStyle : openStyle;
+          cell.style.borderBottom = cellData.bottom ? wallStyle : openStyle;
+          cell.style.borderLeft = cellData.left ? wallStyle : openStyle;
+
+          if (mazeVisited.has(`${r},${c}`)) {
+            cell.classList.add('visited');
+          }
+
+          if (r === MAZE_ROWS - 1 && c === MAZE_COLS - 1) {
+            cell.classList.add('exit');
+            cell.innerText = '🚪';
+          }
+
+          if (mazePlayer.r === r && mazePlayer.c === c) {
+            cell.classList.add('player');
+            cell.innerText = '😊';
+          }
+
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    function moveMaze(dir) {
+      if (!document.getElementById('screen-rehab-3').classList.contains('active')) return;
+      const currCell = mazeGrid[mazePlayer.r]?.[mazePlayer.c];
+      if (!currCell) return;
+
+      const moveRules = {
+        up: { dr: -1, dc: 0, blocked: currCell.top },
+        down: { dr: 1, dc: 0, blocked: currCell.bottom },
+        left: { dr: 0, dc: -1, blocked: currCell.left },
+        right: { dr: 0, dc: 1, blocked: currCell.right }
+      };
+      const rule = moveRules[dir];
+      if (!rule || rule.blocked) return;
+
+      const nextR = mazePlayer.r + rule.dr;
+      const nextC = mazePlayer.c + rule.dc;
+
+      if (nextR < 0 || nextR >= MAZE_ROWS || nextC < 0 || nextC >= MAZE_COLS) {
+        return;
+      }
+
+      mazePlayer = { r: nextR, c: nextC };
+      mazeSteps++;
+      mazeVisited.add(`${nextR},${nextC}`);
+      document.getElementById('r3-steps').innerText = String(mazeSteps);
+      renderMazeBoard();
+
+      if (nextR === MAZE_ROWS - 1 && nextC === MAZE_COLS - 1) {
+        if (stageInterval) clearInterval(stageInterval);
+        rehabCleared = 3;
+        startRehabStage4();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('screen-rehab-3').classList.contains('active')) return;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); moveMaze('up'); }
+      else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); moveMaze('down'); }
+      else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); moveMaze('left'); }
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); moveMaze('right'); }
+    });
+
+    /* ---------------- 第四關：正向選擇 ---------------- */
+    function startRehabStage4() {
+      if (stageInterval) clearInterval(stageInterval);
+      showRehabScreen('screen-rehab-4');
+      let left = 15;
+      document.getElementById('r4-timer').innerText = String(left);
+      stageInterval = setInterval(() => {
+        left--;
+        document.getElementById('r4-timer').innerText = String(left);
+        if (left <= 0) {
+          failRehab('時間到，感化第四關失敗！');
+        }
+      }, 1000);
+    }
+
+    function checkRehab4(isGood) {
+      if (stageInterval) clearInterval(stageInterval);
+      if (!isGood) {
+        failRehab('這不是乖寶寶的做法喔，再接再厲！');
+        return;
+      }
+      rehabCleared = 4;
+      startRehabStage5();
+    }
+
+    /* ---------------- 第五關：指定句子打字（25 秒，禁止貼上） ---------------- */
+    function startRehabStage5() {
+      if (stageInterval) clearInterval(stageInterval);
+      showRehabScreen('screen-rehab-5');
+      const inputEl = document.getElementById('r5-input');
+      inputEl.value = '';
+      inputEl.focus();
+
+      let left = 25;
+      const timerEl = document.getElementById('r5-timer');
+      timerEl.innerText = String(left);
+      timerEl.classList.remove('urgent');
+
+      stageInterval = setInterval(() => {
+        left--;
+        timerEl.innerText = String(left);
+        if (left <= 5) timerEl.classList.add('urgent');
+        if (left <= 0) {
+          failRehab('時間到，感化第五關失敗！');
+        }
+      }, 1000);
+    }
+
+    function checkRehab5() {
+      const targetSentence = '938製作團隊設計的遊戲很好玩，我非常喜歡。';
+      const val = document.getElementById('r5-input').value.trim();
+      if (val === '') {
+        failRehab('反對遊戲已結束，空白直接送出視為挑戰失敗！');
+        return;
+      }
+      if (val !== targetSentence) {
+        alert(`請一字不漏輸入：\n${targetSentence}`);
+        return;
+      }
+      if (stageInterval) clearInterval(stageInterval);
+      rehabCleared = 5;
+      completeRehab();
+    }
+
+    /* ---------------- 感化完成 ---------------- */
+    function completeRehab() {
+      clearTimers();
+      const totalLevels = antiLevels + rehabCleared;
+      localStorage.setItem('rehab_cleared_levels', String(rehabCleared));
+      localStorage.setItem('total_cleared_levels', String(totalLevels));
+      localStorage.setItem('anti_game_duration', String(elapsedDuration));
+
+      document.getElementById('rehab-final-summary').innerHTML = `
+        挑戰者：<strong>${playerNickname}</strong><br>
+        反對遊戲通關：<strong>${antiLevels}</strong> 關 ＋ 感化院通關：<strong>${rehabCleared}</strong> 關<br>
+        總通關關卡：<strong style="color:#2ed573;">${totalLevels} 關</strong>｜總耗時：<strong>${elapsedDuration} 秒</strong>
+      `;
+      showRehabScreen('screen-rehab-done');
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.saveScore(playerNickname, totalLevels, elapsedDuration, sessionId);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initRehab);
+  </script>
+</body>
+</html>
+```[cite: 5]
