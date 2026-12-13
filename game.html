@@ -647,33 +647,16 @@
   </div>
 
   <script>
+    // 🔴 請把下面這行引號內的網址，換成你部署 Google Apps Script 拿到的 /exec 網址！
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxJEQ4gUuPh___O6qKxoMn4WhP5jq09slkQBrzU4ccvMrtf60P0MNQ6xzaHW9_SJ54/exec";
     const LEADERBOARD_KEY = "reform_leaderboard_v1";
+
     let currentNickname = "";
     let currentSessionId = "";
-    let duration = 0;
-    let durationTimer;
-    let coverTimeLeft = 10;
-    let isCoverOver = false;
-    let coverCountdown;
-    let coverFailCount = 0;
-    let currentLevelIndex = 0;
-    let levelQueue = [];
-    let activeInterval = null;
-    let antiGameClearedLevels = 6;
-    let secretCode = [];
-    let remainingClues = 12;
-    let level9Steps = [];
-    let level9Target = [];
-    let level9StepCount = 0;
-    let level9PromptString = "";
-    let l1RandomText = "";
-    const ROUNDS_PER_GAME = 7;
-
     function createSessionId() {
       return "sess_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
     }
 
-    /* 本機排行榜讀寫 */
     function getLocalLeaderboard() {
       try {
         const raw = localStorage.getItem(LEADERBOARD_KEY);
@@ -692,8 +675,7 @@
         nickname: String(nickname).trim(),
         level: Number(level) || 0,
         duration: Number(dur) || 0,
-        sessionId: sessId || createSessionId(),
-        timestamp: new Date().toLocaleString()
+        sessionId: sessId || createSessionId()
       };
       if (idx >= 0) {
         list[idx] = record;
@@ -705,55 +687,68 @@
       return list;
     }
 
+    function isGasConfigured() {
+      return GAS_API_URL && GAS_API_URL.startsWith("https://script.google.com/");
+    }
+
+    function fetchCloudLeaderboard(callback) {
+      if (!isGasConfigured()) {
+        callback(getLocalLeaderboard());
+        return;
+      }
+      fetch(`${GAS_API_URL}?action=get`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && Array.isArray(data.leaderboard)) {
+            localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(data.leaderboard));
+            callback(data.leaderboard);
+          } else {
+            callback(getLocalLeaderboard());
+          }
+        })
+        .catch(() => callback(getLocalLeaderboard()));
+    }
+
     function recordPlayProgress(levelCount, onDone) {
       const doneFn = typeof onDone === "function" ? onDone : () => {};
-      const latestBoard = saveLocalScore(currentNickname, levelCount, duration, currentSessionId);
-      if (document.getElementById('screen-rank').classList.contains('active')) {
-        showScores(latestBoard);
+      const localBoard = saveLocalScore(currentNickname, levelCount, duration, currentSessionId);
+
+      if (!isGasConfigured()) {
+        if (document.getElementById('screen-rank').classList.contains('active')) {
+          showScores(localBoard);
+        }
+        doneFn(localBoard);
+        return;
       }
-      doneFn(latestBoard);
+
+      const params = new URLSearchParams({
+        action: 'save',
+        nickname: currentNickname,
+        level: String(levelCount),
+        duration: String(duration),
+        sessionId: currentSessionId
+      });
+
+      fetch(`${GAS_API_URL}?${params.toString()}`)
+        .then(res => res.json())
+        .then(data => {
+          const board = (data && Array.isArray(data.leaderboard)) ? data.leaderboard : localBoard;
+          localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(board));
+          if (document.getElementById('screen-rank').classList.contains('active')) {
+            showScores(board);
+          }
+          doneFn(board);
+        })
+        .catch(() => {
+          if (document.getElementById('screen-rank').classList.contains('active')) {
+            showScores(localBoard);
+          }
+          doneFn(localBoard);
+        });
     }
 
     function shuffleArray(array) {
-      let arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    function buildLevelQueue() {
-      const scoreQuestionLevel = Math.random() < 0.5 ? 'runLevelScore0' : 'runLevelScore100';
-      let pool = [
-        'runLevel1',
-        Math.random() < 0.5 ? 'runLevel2' : 'runBlueball',
-        'runLevel3',
-        'runLevel4',
-        'runLevel5',
-        'runLevel6',
-        'runLevelBoba',
-        'runLevelSausage',
-        'runLevelBobaPhoto',
-        scoreQuestionLevel,
-        'runLevelCrash'
-      ];
-      return shuffleArray(pool).slice(0, ROUNDS_PER_GAME);
-    }
-
-    function showScreen(screenId) {
-      document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(screenId).classList.add('active');
-    }
-
-    function goToHome() {
-      if (durationTimer) clearInterval(durationTimer);
-      if (coverCountdown) clearInterval(coverCountdown);
-      if (activeInterval) clearInterval(activeInterval);
-      document.getElementById('nicknameInput').value = "";
-      showScreen('screen-home');
-    }
-
+// ... existing code ... -->
     function openLeaderboard(summaryText = "") {
       showScreen('screen-rank');
       const banner = document.getElementById('rank-summary-banner');
@@ -764,689 +759,57 @@
         banner.innerText = "";
         banner.style.display = 'none';
       }
-      showScores(getLocalLeaderboard());
+      document.getElementById('rankBody').innerHTML = "<tr><td colspan='4'>正在載入排行榜中...</td></tr>";
+      fetchCloudLeaderboard((board) => {
+        showScores(board);
+      });
     }
 
     function showScores(data) {
-      let tbody = document.getElementById('rankBody');
-      tbody.innerHTML = "";
-      const rows = Array.isArray(data) ? data : [];
-      if (rows.length === 0) {
-        tbody.innerHTML = "<tr><td colspan='4'>目前尚無任何挑戰紀錄，快來挑戰！</td></tr>";
-        return;
-      }
-      let currentRank = 1;
-      rows.forEach((row, index) => {
-        if (index > 0 && row.level < rows[index - 1].level) {
-          currentRank = index + 1;
-        }
-        let tr = document.createElement('tr');
-        tr.innerHTML = `<td>#${currentRank}</td><td>${row.nickname}</td><td>${row.level} 關</td><td>${row.duration} 秒</td>`;
-        tbody.appendChild(tr);
-      });
-    }
-
+// ... existing code ... -->
     function deleteMyRecord() {
       const defaultName = currentNickname || localStorage.getItem("game_nickname") || "";
-      let name = prompt("請輸入你要刪除的暱稱：", defaultName);
+      let name = prompt("請輸入你要刪除的暱稱（Google Sheet 與排行榜紀錄將同步刪除）：", defaultName);
       if (!name || !name.trim()) return;
       const cleanName = name.trim();
+      const sessionToDelete = cleanName.toLowerCase() === String(currentNickname || '').trim().toLowerCase()
+        ? currentSessionId
+        : "";
+
       const list = getLocalLeaderboard();
       const filtered = list.filter(item => item.nickname !== cleanName);
-      const deletedCount = list.length - filtered.length;
       localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(filtered));
-      showScores(filtered);
-      alert(`已刪除「${cleanName}」共 ${deletedCount} 筆紀錄。`);
+
+      if (!isGasConfigured()) {
+        showScores(filtered);
+        alert(`已刪除「${cleanName}」的紀錄。`);
+        return;
+      }
+
+      document.getElementById('rankBody').innerHTML = "<tr><td colspan='4'>正在同步刪除 Google Sheet 紀錄...</td></tr>";
+      const params = new URLSearchParams({
+        action: 'delete',
+        nickname: cleanName,
+        sessionId: sessionToDelete
+      });
+
+      fetch(`${GAS_API_URL}?${params.toString()}`)
+        .then(res => res.json())
+        .then(data => {
+          const count = data && typeof data.deletedCount === "number" ? data.deletedCount : 0;
+          const board = data && Array.isArray(data.leaderboard) ? data.leaderboard : filtered;
+          localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(board));
+          showScores(board);
+          alert(`已從 Google Sheet 同步刪除「${cleanName}」共 ${count} 筆紀錄。`);
+        })
+        .catch(() => {
+          showScores(filtered);
+          alert("雲端刪除失敗，請檢查網路連線！");
+        });
     }
 
     function startGame() {
-      let inputVal = document.getElementById('nicknameInput').value.trim();
-      if (inputVal === "") {
-        alert("請先輸入暱稱才能開始挑戰！");
-        return;
-      }
-      currentNickname = inputVal;
-      currentSessionId = createSessionId();
-      localStorage.setItem("game_nickname", currentNickname);
-      localStorage.setItem("anti_game_session_id", currentSessionId);
-      localStorage.removeItem("open_rank_after_rehab");
-      duration = 0;
-      isCoverOver = false;
-      coverTimeLeft = 10;
-      levelQueue = buildLevelQueue();
-      currentLevelIndex = 0;
-      [
-        'cover', 'level1', 'level2', 'blueball',
-        'level3', 'level4', 'level5', 'level6',
-        'boba', 'sausage', 'boba-photo', 'score0', 'score100',
-        'crash', 'level8', 'level9'
-      ].forEach(s => {
-        let tag = document.getElementById('player-tag-' + s);
-        if (tag) tag.innerText = "挑戰者：" + currentNickname;
-      });
-      document.getElementById('cover-timer').innerText = "10";
-      document.getElementById('start-btn').style.display = 'inline-block';
-      document.getElementById('level8-game-area').style.display = 'block';
-      document.getElementById('level8-win-area').style.display = 'none';
-      showScreen('screen-cover');
-      recordPlayProgress(0);
-      durationTimer = setInterval(() => { duration++; }, 1000);
-      coverCountdown = setInterval(() => {
-        if (isCoverOver) return;
-        coverTimeLeft--;
-        let tElem = document.getElementById('cover-timer');
-        if (tElem) tElem.innerText = coverTimeLeft;
-        if (coverTimeLeft <= 0) {
-          clearInterval(coverCountdown);
-          isCoverOver = true;
-          coverFailCount = 0;
-          loadNextLevel();
-        }
-      }, 1000);
-    }
-
-    function handleCoverFail() {
-      if (durationTimer) clearInterval(durationTimer);
-      coverFailCount++;
-      let msg = "你不會真的照做吧";
-      if (coverFailCount >= 3) {
-        msg += "\n想想看，「請點擊遊戲開始鍵」的相反是什麼呢...";
-      }
-      recordPlayProgress(0, () => {
-        alert(msg);
-        goToHome();
-      });
-    }
-
-    function clickTrapButton(event) {
-      event.stopPropagation();
-      if (isCoverOver) return;
-      isCoverOver = true;
-      clearInterval(coverCountdown);
-      handleCoverFail();
-    }
-
-    function handleGlobalClick(event) {
-      let coverScreen = document.getElementById('screen-cover');
-      if (coverScreen && coverScreen.classList.contains('active') && !isCoverOver) {
-        if (event.target.tagName === 'BUTTON' || event.target.tagName === 'INPUT') return;
-        isCoverOver = true;
-        coverFailCount = 0;
-        clearInterval(coverCountdown);
-        loadNextLevel();
-      }
-    }
-
-    function loadNextLevel() {
-      if (activeInterval) clearInterval(activeInterval);
-      if (currentLevelIndex < levelQueue.length) {
-        let nextFunc = levelQueue[currentLevelIndex];
-        currentLevelIndex++;
-        window[nextFunc]();
-      } else {
-        startLevel8();
-      }
-    }
-
-    function generateRandomCode(len = 9) {
-      let chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let str = "";
-      for (let i = 0; i < len; i++) {
-        str += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return str;
-    }
-
-    function runLevel1() {
-      showScreen('screen-level1');
-      l1RandomText = generateRandomCode(9);
-      document.getElementById('l1-text').innerText = l1RandomText;
-      document.getElementById('input-area1').style.display = 'block';
-      document.getElementById('result1').innerHTML = "";
-      document.getElementById('playerInput1').value = "";
-      document.getElementById('level1-timer').innerText = "15";
-      let timeLeft = 15;
-      let isGameOver = false;
-      activeInterval = setInterval(() => {
-        if (isGameOver) return;
-        timeLeft--;
-        let tElem = document.getElementById('level1-timer');
-        if (tElem) tElem.innerText = timeLeft;
-        if (timeLeft <= 0) {
-          clearInterval(activeInterval);
-          isGameOver = true;
-          let val = document.getElementById('playerInput1').value.trim();
-          if (val.length === 0) passCurrentLevel(currentLevelIndex);
-          else failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function submitAnswer1() {
-      let val = document.getElementById('playerInput1').value.trim();
-      clearInterval(activeInterval);
-      if (val === "") passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevel2() {
-      showScreen('screen-level2');
-      document.getElementById('level2-options').style.display = 'block';
-      document.getElementById('level2-result').innerHTML = "";
-      document.getElementById('level2-timer').innerText = "5";
-      let timeLeft2 = 5;
-      activeInterval = setInterval(() => {
-        timeLeft2--;
-        let tElem = document.getElementById('level2-timer');
-        if (tElem) tElem.innerText = timeLeft2;
-        if (timeLeft2 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerLevel2(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('level2-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runBlueball() {
-      showScreen('screen-blueball');
-      document.getElementById('blueball-options').style.display = 'block';
-      document.getElementById('blueball-result').innerHTML = "";
-      document.getElementById('blueball-timer').innerText = "5";
-      let timeLeftBB = 5;
-      activeInterval = setInterval(() => {
-        timeLeftBB--;
-        let tElem = document.getElementById('blueball-timer');
-        if (tElem) tElem.innerText = timeLeftBB;
-        if (timeLeftBB <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerBlueball(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('blueball-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevel3() {
-      showScreen('screen-level3');
-      document.getElementById('level3-options').style.display = 'block';
-      document.getElementById('level3-result').innerHTML = "";
-      document.getElementById('level3-timer').innerText = "15";
-      let n1 = Math.floor(Math.random() * 10) + 10;
-      let n2 = Math.floor(Math.random() * 5) + 2;
-      let n3 = Math.floor(Math.random() * 10) + 10;
-      let realAns = (n1 * n2) - n3;
-      let fakeAns = realAns + (Math.random() > 0.5 ? 10 : -15);
-      document.getElementById('l3-question').innerHTML = `${n1} × ${n2} - ${n3} = ?`;
-      let btn1 = document.getElementById('l3-btn1');
-      let btn2 = document.getElementById('l3-btn2');
-      if (Math.random() > 0.5) {
-        btn1.innerText = realAns;
-        btn1.onclick = () => answerLevel3(true);
-        btn2.innerText = fakeAns;
-        btn2.onclick = () => answerLevel3(false);
-      } else {
-        btn1.innerText = fakeAns;
-        btn1.onclick = () => answerLevel3(false);
-        btn2.innerText = realAns;
-        btn2.onclick = () => answerLevel3(true);
-      }
-      let timeLeft3 = 15;
-      activeInterval = setInterval(() => {
-        timeLeft3--;
-        let tElem = document.getElementById('level3-timer');
-        if (tElem) tElem.innerText = timeLeft3;
-        if (timeLeft3 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerLevel3(isRealMathAnswer) {
-      clearInterval(activeInterval);
-      document.getElementById('level3-options').style.display = 'none';
-      if (isRealMathAnswer) failLevel(currentLevelIndex);
-      else passCurrentLevel(currentLevelIndex);
-    }
-
-    function runLevel4() {
-      showScreen('screen-level4');
-      document.getElementById('level4-options').style.display = 'block';
-      document.getElementById('level4-result').innerHTML = "";
-      document.getElementById('level4-timer').innerText = "5";
-      let timeLeft4 = 5;
-      activeInterval = setInterval(() => {
-        timeLeft4--;
-        let tElem = document.getElementById('level4-timer');
-        if (tElem) tElem.innerText = timeLeft4;
-        if (timeLeft4 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerLevel4(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('level4-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevel5() {
-      showScreen('screen-level5');
-      document.getElementById('level5-options').style.display = 'block';
-      document.getElementById('level5-result').innerHTML = "";
-      document.getElementById('level5-timer').innerText = "5";
-      let timeLeft5 = 5;
-      activeInterval = setInterval(() => {
-        timeLeft5--;
-        let tElem = document.getElementById('level5-timer');
-        if (tElem) tElem.innerText = timeLeft5;
-        if (timeLeft5 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerLevel5(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('level5-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevel6() {
-      showScreen('screen-level6');
-      document.getElementById('level6-options').style.display = 'block';
-      document.getElementById('level6-result').innerHTML = "";
-      document.getElementById('level6-timer').innerText = "10";
-      let timeLeft6 = 10;
-      activeInterval = setInterval(() => {
-        timeLeft6--;
-        let tElem = document.getElementById('level6-timer');
-        if (tElem) tElem.innerText = timeLeft6;
-        if (timeLeft6 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerLevel6(isCorrect) {
-      clearInterval(activeInterval);
-      document.getElementById('level6-options').style.display = 'none';
-      if (isCorrect) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevelBoba() {
-      showScreen('screen-boba');
-      document.getElementById('boba-options').style.display = 'flex';
-      document.getElementById('boba-result').innerHTML = "";
-      document.getElementById('boba-timer').innerText = "10";
-      let timeLeftBoba = 10;
-      activeInterval = setInterval(() => {
-        timeLeftBoba--;
-        let tElem = document.getElementById('boba-timer');
-        if (tElem) tElem.innerText = timeLeftBoba;
-        if (timeLeftBoba <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerBoba(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('boba-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevelSausage() {
-      showScreen('screen-sausage');
-      document.getElementById('sausage-options').style.display = 'block';
-      document.getElementById('sausage-result').innerHTML = "";
-      document.getElementById('sausage-timer').innerText = "5";
-      let timeLeftSausage = 5;
-      activeInterval = setInterval(() => {
-        timeLeftSausage--;
-        let tElem = document.getElementById('sausage-timer');
-        if (tElem) tElem.innerText = timeLeftSausage;
-        if (timeLeftSausage <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerSausage(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('sausage-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevelBobaPhoto() {
-      showScreen('screen-boba-photo');
-      document.getElementById('boba-photo-options').style.display = 'block';
-      document.getElementById('boba-photo-result').innerHTML = "";
-      document.getElementById('boba-photo-timer').innerText = "5";
-      let timeLeftBobaPhoto = 5;
-      activeInterval = setInterval(() => {
-        timeLeftBobaPhoto--;
-        let tElem = document.getElementById('boba-photo-timer');
-        if (tElem) tElem.innerText = timeLeftBobaPhoto;
-        if (timeLeftBobaPhoto <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerBobaPhoto(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('boba-photo-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevelScore0() {
-      showScreen('screen-score0');
-      document.getElementById('score0-options').style.display = 'block';
-      document.getElementById('score0-result').innerHTML = "";
-      document.getElementById('score0-timer').innerText = "5";
-      let timeLeftScore0 = 5;
-      activeInterval = setInterval(() => {
-        timeLeftScore0--;
-        let tElem = document.getElementById('score0-timer');
-        if (tElem) tElem.innerText = timeLeftScore0;
-        if (timeLeftScore0 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerScore0(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('score0-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevelScore100() {
-      showScreen('screen-score100');
-      document.getElementById('score100-options').style.display = 'block';
-      document.getElementById('score100-result').innerHTML = "";
-      document.getElementById('score100-timer').innerText = "5";
-      let timeLeftScore100 = 5;
-      activeInterval = setInterval(() => {
-        timeLeftScore100--;
-        let tElem = document.getElementById('score100-timer');
-        if (tElem) tElem.innerText = timeLeftScore100;
-        if (timeLeftScore100 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerScore100(isAntiChoice) {
-      clearInterval(activeInterval);
-      document.getElementById('score100-options').style.display = 'none';
-      if (isAntiChoice) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function runLevelCrash() {
-      showScreen('screen-crash');
-      document.getElementById('crash-options').style.display = 'block';
-      document.getElementById('crash-result').innerHTML = "";
-      document.getElementById('crash-timer').innerText = "10";
-      let timeLeftCrash = 10;
-      activeInterval = setInterval(() => {
-        timeLeftCrash--;
-        let tElem = document.getElementById('crash-timer');
-        if (tElem) tElem.innerText = timeLeftCrash;
-        if (timeLeftCrash <= 0) {
-          clearInterval(activeInterval);
-          failLevel(currentLevelIndex);
-        }
-      }, 1000);
-    }
-
-    function answerCrash(closedFakeModal) {
-      if (typeof event !== 'undefined' && event) event.stopPropagation();
-      clearInterval(activeInterval);
-      document.getElementById('crash-options').style.display = 'none';
-      if (closedFakeModal) passCurrentLevel(currentLevelIndex);
-      else failLevel(currentLevelIndex);
-    }
-
-    function passCurrentLevel(passedCount) {
-      recordPlayProgress(passedCount);
-      loadNextLevel();
-    }
-
-    function startLevel8() {
-      showScreen('screen-level8');
-      secretCode = [];
-      while (secretCode.length < 4) {
-        let r = Math.floor(Math.random() * 10).toString();
-        if (!secretCode.includes(r)) secretCode.push(r);
-      }
-      remainingClues = 12;
-      document.getElementById('clue-count').innerText = remainingClues;
-      document.getElementById('clue-history').innerHTML = "";
-      document.getElementById('clueInput').value = "";
-      document.getElementById('finalInput').value = "";
-      document.getElementById('level8-result').innerHTML = "";
-      document.getElementById('level8-game-area').style.display = 'block';
-      document.getElementById('level8-win-area').style.display = 'none';
-      let timeLeft8 = 360;
-      activeInterval = setInterval(() => {
-        timeLeft8--;
-        let tElem = document.getElementById('level8-timer');
-        if (tElem) tElem.innerText = timeLeft8;
-        if (timeLeft8 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(4);
-        }
-      }, 1000);
-    }
-
-    function submitClue() {
-      let val = document.getElementById('clueInput').value.trim();
-      if (!/^\d{4}$/.test(val)) {
-        alert("請輸入剛好 4 位數字！");
-        return;
-      }
-      if (new Set(val).size !== 4) {
-        alert("4個數字皆不可重複！");
-        return;
-      }
-      if (val === "938") {
-        if (activeInterval) clearInterval(activeInterval);
-        if (durationTimer) clearInterval(durationTimer);
-        alert("❤️ 謝謝你喜歡我們團隊！我們決定讓你休息，所以把你淘汰了！");
-        goToHome();
-        return;
-      }
-      if (remainingClues <= 0) {
-        alert("線索查詢次數已用完！");
-        return;
-      }
-      remainingClues--;
-      document.getElementById('clue-count').innerText = remainingClues;
-      let aCount = 0;
-      let bCount = 0;
-      let guessArr = val.split('');
-      guessArr.forEach((digit, idx) => {
-        if (digit === secretCode[idx]) {
-          aCount++;
-        } else if (secretCode.includes(digit)) {
-          bCount++;
-        }
-      });
-      let historyDiv = document.getElementById('clue-history');
-      historyDiv.innerHTML += `<div>猜: ${val} ➔ <strong>${aCount}A${bCount}B</strong> (剩餘線索: ${remainingClues})</div>`;
-      document.getElementById('clueInput').value = "";
-    }
-
-    function submitFinalAnswer() {
-      let val = document.getElementById('finalInput').value.trim();
-      if (!/^\d{4}$/.test(val)) {
-        alert("請輸入剛好 4 位數字！");
-        return;
-      }
-      if (new Set(val).size !== 4) {
-        alert("4個數字皆不可重複！");
-        return;
-      }
-      if (activeInterval) clearInterval(activeInterval);
-      if (durationTimer) clearInterval(durationTimer);
-      let guessArr = val.split('');
-      let hasOverlap = false;
-      guessArr.forEach((digit, idx) => {
-        if (digit === secretCode[idx] || secretCode.includes(digit)) {
-          hasOverlap = true;
-        }
-      });
-      if (hasOverlap) {
-        failLevel(4);
-      } else {
-        recordPlayProgress(5);
-        document.getElementById('level8-game-area').style.display = 'none';
-        let winArea = document.getElementById('level8-win-area');
-        winArea.style.display = 'block';
-        document.getElementById('win-message').innerHTML = `
-          挑戰者：<strong>${currentNickname}</strong><br>
-          總計耗時：<strong>${duration} 秒</strong><br>
-          <span style="color: #2ed573;">成功解開密碼！準備迎向最後一關大魔王！</span>
-        `;
-      }
-    }
-
-    function startLevel9() {
-      showScreen('screen-level9');
-      level9Steps = [];
-      let dirs = ['left', 'up', 'right', 'down'];
-      let dirNames = { 'left': '左', 'up': '上', 'right': '右', 'down': '下' };
-      let oppositeDirs = { 'left': 'right', 'right': 'left', 'up': 'down', 'down': 'up' };
-      let d1 = dirs[Math.floor(Math.random() * dirs.length)];
-      let count1 = Math.floor(Math.random() * 3) + 1;
-      let d2;
-      do {
-        d2 = dirs[Math.floor(Math.random() * dirs.length)];
-      } while (d2 === d1);
-      let count2 = Math.floor(Math.random() * 3) + 1;
-      level9StepCount = count1 + count2;
-      level9PromptString = `先${dirNames[d1]}${count1}下 ➔ 再${dirNames[d2]}${count2}下`;
-      document.getElementById('l9-prompt-text').innerText = `【${level9PromptString}】`;
-      level9Target = [];
-      for (let i = 0; i < count2; i++) {
-        level9Target.push(oppositeDirs[d2]);
-      }
-      for (let i = 0; i < count1; i++) {
-        level9Target.push(oppositeDirs[d1]);
-      }
-      document.getElementById('level9-progress').innerText = "目前已輸入：(0 / " + level9StepCount + " 步驟)";
-      let timeLeft9 = 15;
-      activeInterval = setInterval(() => {
-        timeLeft9--;
-        let tElem = document.getElementById('level9-timer');
-        if (tElem) tElem.innerText = timeLeft9;
-        if (timeLeft9 <= 0) {
-          clearInterval(activeInterval);
-          failLevel(5);
-        }
-      }, 1000);
-    }
-
-    function recordLevel9Action(direction) {
-      level9Steps.push(direction);
-      document.getElementById('level9-progress').innerText = "目前已輸入：(" + level9Steps.length + " / " + level9StepCount + " 步驟)";
-      let currentIndex = level9Steps.length - 1;
-      if (level9Steps[currentIndex] !== level9Target[currentIndex]) {
-        clearInterval(activeInterval);
-        failLevel(5);
-        return;
-      }
-      if (level9Steps.length === level9Target.length) {
-        clearInterval(activeInterval);
-        if (durationTimer) clearInterval(durationTimer);
-        recordPlayProgress(antiGameClearedLevels);
-        showTributeScreen();
-      }
-    }
-
-    function resetLevel9() {
-      level9Steps = [];
-      document.getElementById('level9-progress').innerText = "目前已輸入：(" + level9Steps.length + " / " + level9StepCount + " 步驟)";
-    }
-
-    function showTributeScreen() {
-      showScreen('screen-tribute');
-      document.getElementById('tribute-title').innerText = `恭喜 ${currentNickname} 前六關挑戰成功！`;
-      document.getElementById('tributeInput').value = "";
-      document.getElementById('rehab-fallback-box').style.display = "none";
-    }
-
-    function submitTribute() {
-      if (antiGameClearedLevels < 6) {
-        alert("必須先通過反對遊戲所有關卡，才能前往感化院！");
-        goToHome();
-        return;
-      }
-      let ans = document.getElementById('tributeInput').value.trim();
-      if (ans === "買路財") {
-        if (durationTimer) clearInterval(durationTimer);
-        if (activeInterval) clearInterval(activeInterval);
-        localStorage.setItem("game_nickname", currentNickname);
-        localStorage.setItem("anti_game_duration", String(duration));
-        localStorage.setItem("anti_game_cleared_levels", String(antiGameClearedLevels));
-        localStorage.setItem("anti_game_session_id", currentSessionId);
-        localStorage.setItem("rehab_unlocked", "1");
-        recordPlayProgress(antiGameClearedLevels, () => {
-          alert(`🎉 恭喜【${currentNickname}】通過反對遊戲與買路財考驗！接下來送你進感化院報到！`);
-          const targetUrl = `rehab.html?name=${encodeURIComponent(currentNickname)}&dur=${encodeURIComponent(duration)}&antiLevels=${encodeURIComponent(antiGameClearedLevels)}&sessionId=${encodeURIComponent(currentSessionId)}&unlocked=1`;
-          const link = document.getElementById('rehab-fallback-link');
-          const box = document.getElementById('rehab-fallback-box');
-          if (link && box) {
-            link.href = targetUrl;
-            box.style.display = "block";
-          }
-          window.location.href = targetUrl;
-        });
-      } else {
-        alert("再接再厲！");
-        goToHome();
-      }
-    }
-
-    function failLevel(levelCount) {
-      if (durationTimer) clearInterval(durationTimer);
-      if (activeInterval) clearInterval(activeInterval);
-      recordPlayProgress(levelCount, () => {
-        alert("再接再厲！");
-        goToHome();
-      });
-    }
-
+// ... existing code ... -->
     function checkRehabReturn() {
       const params = new URLSearchParams(window.location.search);
       const fromUrl = params.get("fromRehab") === "1" || params.get("openRank") === "1";
@@ -1460,13 +823,20 @@
       const totalLv = Number(params.get("totalLevels") || localStorage.getItem("total_cleared_levels") || (antiLv + rehabLv));
       const totalDur = Number(params.get("dur") || localStorage.getItem("anti_game_duration") || duration || 0);
       const summary = `🎉 【${name}】感化院通關完成！反對遊戲 ${antiLv} 關 ＋ 感化院 ${rehabLv} 關 ＝ 總計 ${totalLv} 關（耗時 ${totalDur} 秒）`;
-      
-      const latestBoard = saveLocalScore(name, totalLv, totalDur, sessionId);
+
+      currentNickname = name;
+      currentSessionId = sessionId;
+      duration = totalDur;
+
       showScreen('screen-rank');
       const banner = document.getElementById('rank-summary-banner');
       banner.innerText = summary;
       banner.style.display = 'block';
-      showScores(latestBoard);
+      document.getElementById('rankBody').innerHTML = "<tr><td colspan='4'>正在更新你的感化院總成績...</td></tr>";
+
+      recordPlayProgress(totalLv, (latestBoard) => {
+        showScores(latestBoard);
+      });
     }
 
     window.addEventListener("DOMContentLoaded", checkRehabReturn);
