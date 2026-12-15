@@ -445,29 +445,6 @@ h1 {
   opacity: .8;
 }
 
-.gate-question {
-  position: absolute;
-  left: 50%;
-  bottom: calc(18% + min(480px, 59vh) + 18px);
-  transform: translateX(-50%);
-  width: 90%;
-  z-index: 10;
-  text-align: center;
-  font-size: 15px;
-  letter-spacing: 4px;
-  font-weight: 300;
-  color: rgba(224,211,185,.78);
-  text-shadow: 0 0 8px rgba(221,194,151,.18), 0 2px 12px rgba(0,0,0,.6);
-  opacity: .88;
-  animation: question-breathe 5s ease-in-out infinite alternate;
-  transition: opacity 1s ease;
-}
-
-@keyframes question-breathe {
-  from { opacity: .58; }
-  to { opacity: .9; }
-}
-
 .bottom-text {
   position: absolute;
   bottom: 5%;
@@ -525,8 +502,7 @@ h1 {
 }
 
 .scene.opening .content,
-.scene.opening .bottom-text,
-.scene.opening .gate-question {
+.scene.opening .bottom-text {
   opacity: 0;
 }
 
@@ -543,12 +519,6 @@ h1 {
 
   .traveler {
     bottom: 16%;
-  }
-
-  .gate-question {
-    bottom: calc(21% + min(390px, 52vh) + 14px);
-    font-size: 12px;
-    letter-spacing: 2px;
   }
 
   .content {
@@ -590,10 +560,6 @@ h1 {
     <div class="door right">
       <div class="carving"></div>
     </div>
-  </div>
-
-  <div class="gate-question">
-    你認為自己是自由的嗎？
   </div>
 
   <div class="traveler">
